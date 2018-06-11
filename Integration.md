@@ -30,7 +30,7 @@ new HybridHostBuilder()
 
 All events has the same structure:
 
-``` json
+``` json5 
 {
   "Timestamp": "2018-06-11T12:48:27.5708317+03:00",
   "ProviderName": "AppType.StatefulServiceType", // Name of the event source (application type name).(service type name)
