@@ -1,5 +1,3 @@
-# Project Roadmap
-
 Here is a list of items we already done:
 
 - [x] Publish pre-release version of **CoherentSolutions.AspNetCore.ServiceFabric.Hosting**
