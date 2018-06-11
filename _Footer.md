@@ -1,1 +1,1 @@
-(c) 2018 Coherent Solutions inc.
+(c) 2018 Coherent Solutions Inc.
