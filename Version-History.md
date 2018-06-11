@@ -1,10 +1,8 @@
-# Version History
-
-## Version 0.6.2-alpha
+# Version 0.6.2-alpha
 
 * [added] Support for **aspnetcore** logger event redirection to ETW ([details][1]).
 
-## Version 0.5.1-alpha
+# Version 0.5.1-alpha
 
 The initial release. 
 
