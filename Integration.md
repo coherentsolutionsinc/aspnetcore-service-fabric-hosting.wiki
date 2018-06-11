@@ -85,4 +85,10 @@ UseLoggerOptions(
     })
 ```
 
-[1]:  https://blogs.msdn.microsoft.com/vancem/2015/10/02/dynamically-defined-events-in-eventsource-v4-6/#comment-6933 "Vance Morrison's comment"
+> **Developer's comment:**
+>
+> `RequestId` value is equivalent to [HttpContext.TraceIdentifier][2] and `RequestPath` is equivalent to [HttpContext.Request.PathBase][3]
+
+[1]: https://blogs.msdn.microsoft.com/vancem/2015/10/02/dynamically-defined-events-in-eventsource-v4-6/#comment-6933 "Vance Morrison's comment"
+[2]: https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpcontext.traceidentifier?view=aspnetcore-2.1 "HttpContext.TraceIdentifier"
+[3]: https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httprequest.pathbase?view=aspnetcore-2.1 "HttpContext.HttpRequest.PathBase"
