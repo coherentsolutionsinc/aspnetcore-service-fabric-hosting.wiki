@@ -1,8 +1,8 @@
 # Version History
 
-## Version _upcoming_
+## Version 0.6.2-alpha
 
-[+] Support for **aspnetcore** logger event redirection to ETW (Event Tracing for Windows). Please see **aspnetcore** [integration][1] page for details.
+* [added] Support for **aspnetcore** logger event redirection to ETW ([details][1]).
 
 ## Version 0.5.1-alpha
 
