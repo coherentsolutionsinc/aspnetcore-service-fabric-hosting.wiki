@@ -2,10 +2,10 @@
 
 > This page is under construction.
 
-**CoherentSolutions.AspNetCore.ServiceFabric.Hosting** is a simple project to basically simplifies two things:
-
-1. Configuration of stateful or stateless reliable service (based on the [IWebHost][1])
-2. Configuration of **aspnetcore** application that also should be stateful or stateless reliable service by providing support for shared configuration hybrid execution that allow application to run as self-hosted **aspnetcore** application or as reliable service without future code modifications.
+**CoherentSolutions.AspNetCore.ServiceFabric.Hosting** is a simple project that simplifies:
+This package provides a HybridHostBuilder class that simplifies:
+1. Configuration of reliable services oriented for web request processing using [IWebHost][1].
+2. Configuration of **aspnetcore** service that needs to be hosted in both ASP.NET Core and Service Fabric runtimes by providing shared configuration support and reducing amount of infrastructure code.
 
 The core of **CoherentSolutions.AspNetCore.ServiceFabric.Hosting** is `HybridHostBuilder` class. It allows you to focus on the service configuration itself rather than on implementation of required classes and interfaces. 
 
