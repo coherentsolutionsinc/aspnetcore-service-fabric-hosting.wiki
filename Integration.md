@@ -1,8 +1,8 @@
-# Integration with **aspnetcore** infrastructure
+## Integration with **aspnetcore** infrastructure
 
 This page contains information about integration of HybridHostBuilder with different **aspnetcore** infrastructure services.
 
-## Microsoft.Extensions.Logging - built-in ILoggerProvider
+### Microsoft.Extensions.Logging - built-in ILoggerProvider
 
 The `HybridHostBuilder` provides a built-in integration with **Microsoft.Extensions.Logging** through the implementation of `ILoggerProvider` class. Internally this class uses a self-descriptive events of Event Tracing for Windows feature and redirects all usage of `ILogger` to the **(application type name).(service type name)** event source.
 
