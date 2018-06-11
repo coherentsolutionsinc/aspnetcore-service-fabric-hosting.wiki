@@ -8,4 +8,4 @@
 
 The initial release. 
 
-[1]: /Integration#microsoftextensionslogging---built-in-iloggerprovider "integration with Microsoft.Extensions.Logging"
+[1]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Integration#microsoftextensionslogging---built-in-iloggerprovider "integration with Microsoft.Extensions.Logging"
