@@ -8,4 +8,4 @@
 
 The initial release. 
 
-[1]: /Integration.md "integration with Microsoft.Extensions.Logging"
+[1]: /Integration#microsoftextensionslogging---built-in-iloggerprovider "integration with Microsoft.Extensions.Logging"
