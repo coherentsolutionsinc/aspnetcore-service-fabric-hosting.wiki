@@ -21,6 +21,7 @@ Here is a list of items we will implement:
 > The goal is to have support for configuring multiple remoting listeners for both versions of remoting.
 
 * [Support for Application Insights][5]
+  - [ ] More to add..
 
 > **Developer's comment:**
 >
@@ -28,6 +29,7 @@ Here is a list of items we will implement:
 
 * [Support for Background Workers][4]
   - [ ] Provide a way to configure background worker for executing in RunAsync() method.
+  - [ ] More to add..
   
 > **Developer's comment:**
 >
@@ -35,8 +37,7 @@ Here is a list of items we will implement:
 
 * [Support for Event Tracing, Health and Monitoring][6]
   - [x] Create build-in implementation of `ILogger` to proxy events to ETW
-  - [ ] (placeholder for health)
-  - [ ] (placeholder for monitoring)
+  - [ ] More to add..
 
 > **Developer's comment:**
 >
@@ -44,6 +45,7 @@ Here is a list of items we will implement:
 
 * [Support for advanced dependency injection scenarios][7]
   - [ ] Support for dependency injection in `ConfigureOnRun()` method
+  - [ ] More to add..
 
 > **Developer's comment:**
 >
