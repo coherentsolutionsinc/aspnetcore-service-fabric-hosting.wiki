@@ -14,7 +14,7 @@ Here is a list of items we will implement:
 
 * [Support for configuring Remoting V1 and V2 Listeners][2]
   -  [ ] Remoting V1
-  -  [ ] Remoting V2
+  -  [x] Remoting V2
 
 > **Developer's comment:**
 >
