@@ -1,1 +1,1 @@
-* [Home](Home.md)
+* [Home](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki)
