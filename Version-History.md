@@ -1,4 +1,4 @@
-## Version _upcoming_
+## Version 0.7.2-alpha
 
 * [added] Support for Service Remoting V2
 * [added] Support for Hierarchical Services Registration when configuring Stateful or Stateless Service ([article][3])
