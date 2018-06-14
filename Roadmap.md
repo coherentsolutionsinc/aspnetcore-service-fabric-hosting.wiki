@@ -45,6 +45,7 @@ Here is a list of items we will implement:
 
 * [Support for advanced dependency injection scenarios][7]
   - [ ] Support for dependency injection in `ConfigureOnRun()` method
+  - [x] Hierarchical services registration
   - [ ] More to add..
 
 > **Developer's comment:**
