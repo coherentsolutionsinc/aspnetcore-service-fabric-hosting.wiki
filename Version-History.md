@@ -1,7 +1,7 @@
 ## Version _upcoming_
 
-* [added] Support for Service Remoting V2 ([article][3])
-* [added] Support for Hierarchical Services Registration when configuring Stateful or Stateless Service ([article][4])
+* [added] Support for Service Remoting V2
+* [added] Support for Hierarchical Services Registration when configuring Stateful or Stateless Service ([article][3])
 
 ## Version 0.6.3-alpha
 
@@ -17,5 +17,4 @@
 
 [1]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Integration#microsoftextensionslogging---built-in-iloggerprovider
 [2]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/6
-[3]:  "defining Service Remoting V2 endpoints"
-[4]: "dependency injection"
+[3]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Hierarchical-Services-Registration
