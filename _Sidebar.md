@@ -1,6 +1,7 @@
 # Contents
 
 * [**Home**][1]
+* [**Roadmap**][7]
 * [**Integration**][2]
   * [**Logging**][3]
   * [**Dependency Injection**][4]
@@ -13,3 +14,4 @@
 [4]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Integration-DependencyInjection "Integration of Microsoft.Extensions.DependencyInjection"
 [5]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Services-Registration-Infrastructure
 [6]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Hierarchical-Services-Registration
+[7]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Roadmap
