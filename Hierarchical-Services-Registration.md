@@ -108,3 +108,7 @@ new HostBuilder()
             })
     .Build();
 ```
+
+> **Developer's comment**
+> 
+> The only exception from this rule are open-generic singletons. They would be instantiated separately in each DI container.

@@ -5,6 +5,14 @@ When configuring Stateful or Stateless service **CoherentSolutions.AspNetCore.Se
 * Default - these services are registered by `HostBuilder` and inside the `HostBuilder.ConfigureServices(...)` methods.
     * [IConfiguration][8]
     * [IHostingEnvironment][9]
+        > **Developer's comment:**
+        >
+        > It is important to understand that for **aspnetcore** listeners there would be two different registrations of `IHostingEnvironment`: 
+        > * `Microsoft.Extensions.Hosting.IHostingEnvironment` from `HostBuilder` 
+        > * `Microsoft.AspNetCore.Hosting.IHostingEnvironment` from `WebHostBuilder` 
+        >
+        > For **remoting** listener only `Microsoft.Extensions.Hosting.IHostingEnvironment` gets registered.
+
     * More... Please see [HostBuilder][10] documentation
 * Service Agnostic - these services are registered using base classes and instances and can be consumed by specifying base type i.e. `ServiceContext` instead of `StatefulServiceContext`.
     * [ServiceContext][1]
