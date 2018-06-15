@@ -38,7 +38,7 @@ Here is a list of items we will implement:
 
 > **Developer's comment:**
 >
-> Currently `ConfigureOnRun()` action accepts IServiceProvider and implementation is forced to retrieve dependencies manually. The goal is to allow passing `Action<T, T1, ...>` as a parameter to `ConfigureOnRun()` method and perform automated dependency injection.
+> The goal is to provide mature integration with the dependency injection containers.
 
 [1]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/milestone/2
 [2]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/milestone/1
