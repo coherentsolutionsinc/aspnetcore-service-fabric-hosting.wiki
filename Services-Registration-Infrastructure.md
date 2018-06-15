@@ -1,7 +1,11 @@
 ## Automatic Services Registration
 
-When configuring Stateful or Stateless service `HybridHostBuilder` automatically manages to register services of the following categories:
+When configuring Stateful or Stateless service **CoherentSolutions.AspNetCore.ServiceFabric.Hosting** automatically manages to register services of the following categories:
 
+* Default - these services are registered by `HostBuilder` and inside the `HostBuilder.ConfigureServices(...)` methods.
+    * [IConfiguration][8]
+    * [IHostingEnvironment][9]
+    * More... Please see [HostBuilder][10] documentation
 * Service Agnostic - these services are registered using base classes and instances and can be consumed by specifying base type i.e. `ServiceContext` instead of `StatefulServiceContext`.
     * [ServiceContext][1]
     * [IServicePartition][2]
@@ -71,73 +75,80 @@ Custom services registration is performed on listener basis:
     * Startup.ConfigureServices(...)
     * IWebHostBuilder.ConfigureServices(...)
         ``` csharp
-        new HybridHostBuilder()
-               .ConfigureStatefulServiceHost(
-                    serviceHostBuilder =>
-                    {
-                        serviceHostBuilder
-                           .DefineAspNetCoreListener(
-                                listenerBuilder =>
-                                {
-                                    listenerBuilder
-                                       .ConfigureWebHost(
-                                            webHostBuilder =>
-                                            {
-                                                webHostBuilder.UseStartup<WebApiStartup>();
-                                            });
-                                });
-                    })
-               .Build();
+        new HostBuilder()
+            .ConfigureStatefulServiceHost(
+                serviceBuilder =>
+                {
+                    serviceBuilder
+                        .DefineAspNetCoreListener(
+                            listenerBuilder =>
+                            {
+                                listenerBuilder
+                                    .ConfigureWebHost(
+                                        webHostBuilder =>
+                                        {
+                                            webHostBuilder.ConfigureServices(
+                                                services => 
+                                                {
+                                                    services.AddTransient<IClass, ClassImpl>();
+                                                });
+                                        });
+                            });
+                })
+            .Build();
         ```
     * ListenerBuilder.ConfigureDependencies(...)
         ``` csharp
-        new HybridHostBuilder()
-               .ConfigureStatefulServiceHost(
-                    serviceHostBuilder =>
-                    {
-                        serviceHostBuilder
-                           .DefineAspNetCoreListener(
-                                listenerBuilder =>
-                                {
-                                    listenerBuilder
-                                       .ConfigureDependencies(
-                                            services =>
-                                            {
-                                                services.AddTransient<IClass, ClassImpl>();
-                                            })
-                                });
-                    })
-               .Build();
+        new HostBuilder()
+            .ConfigureStatefulServiceHost(
+                serviceBuilder =>
+                {
+                    serviceBuilder
+                        .DefineAspNetCoreListener(
+                            listenerBuilder =>
+                            {
+                                listenerBuilder
+                                    .ConfigureDependencies(
+                                        services =>
+                                        {
+                                            services.AddTransient<IClass, ClassImpl>();
+                                        })
+                            });
+                })
+            .Build();
         ```
     All these methods are equal.
 * **remoting** listener:
     * ListenerBuilder.ConfigureDependencies(...)
         ``` csharp
-        new HybridHostBuilder()
-               .ConfigureStatefulServiceHost(
-                    serviceHostBuilder =>
-                    {
-                        serviceHostBuilder
-                           .DefineRemotingListener(
-                                listenerBuilder =>
-                                {
-                                    listenerBuilder
-                                       .ConfigureDependencies(
-                                            services =>
-                                            {
-                                                services.AddTransient<IClass, ClassImpl>();
-                                            })
-                                });
-                    })
-               .Build();
+        new HostBuilder()
+            .ConfigureStatefulServiceHost(
+                serviceBuilder =>
+                {
+                    serviceBuilder
+                        .DefineRemotingListener(
+                            listenerBuilder =>
+                            {
+                                listenerBuilder
+                                    .ConfigureDependencies(
+                                        services =>
+                                        {
+                                            services.AddTransient<IClass, ClassImpl>();
+                                        })
+                            });
+                })
+            .Build();
         ```
 
 All services registered on listener basis are local to listener and aren't shared between listeners.
 
-[1]: https://docs.microsoft.com/en-us/dotnet/api/system.fabric.servicecontext?view=azure-dotnet "docs.microsoft.com: ServiceContext"
-[2]: https://docs.microsoft.com/en-us/dotnet/api/system.fabric.iservicepartition?view=azure-dotnet "docs.microsoft.com: IServicePartition"
-[3]: https://docs.microsoft.com/dotnet/api/system.fabric.statefulservicecontext?view=azure-dotnet "docs.microsoft.com: StatefulServiceContext"
-[4]: https://docs.microsoft.com/dotnet/api/system.fabric.istatefulservicepartition?view=azure-dotnet "docs.microsoft.com: IStatefulServicePartition"
-[5]: https://docs.microsoft.com/dotnet/api/microsoft.servicefabric.data.ireliablestatemanager?view=azure-dotnet "docs.microsoft.com: IReliableStateManager"
-[6]: https://docs.microsoft.com/dotnet/api/system.fabric.statelessservicecontext?view=azure-dotnet "docs.microsoft.com: StatelessServiceContext"
-[7]: https://docs.microsoft.com/dotnet/api/system.fabric.istatelessservicepartition?view=azure-dotnet "docs.microsoft.com: IStatelessServicePartition"
+[1]:  https://docs.microsoft.com/en-us/dotnet/api/system.fabric.servicecontext?view=azure-dotnet "docs.microsoft.com: ServiceContext"
+[2]:  https://docs.microsoft.com/en-us/dotnet/api/system.fabric.iservicepartition?view=azure-dotnet "docs.microsoft.com: IServicePartition"
+[3]:  https://docs.microsoft.com/dotnet/api/system.fabric.statefulservicecontext?view=azure-dotnet "docs.microsoft.com: StatefulServiceContext"
+[4]:  https://docs.microsoft.com/dotnet/api/system.fabric.istatefulservicepartition?view=azure-dotnet "docs.microsoft.com: IStatefulServicePartition"
+[5]:  https://docs.microsoft.com/dotnet/api/microsoft.servicefabric.data.ireliablestatemanager?view=azure-dotnet "docs.microsoft.com: IReliableStateManager"
+[6]:  https://docs.microsoft.com/dotnet/api/system.fabric.statelessservicecontext?view=azure-dotnet "docs.microsoft.com: StatelessServiceContext"
+[7]:  https://docs.microsoft.com/dotnet/api/system.fabric.istatelessservicepartition?view=azure-dotnet "docs.microsoft.com: IStatelessServicePartition"
+[8]:  https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.configuration.iconfiguration?view=aspnetcore-2.1 "docs.microsoft.com: IConfiguration"
+[9]:  https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostingenvironment?view=aspnetcore-2.1 "docs.microsoft.com: IHostingEnvironment"
+[10]: https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1

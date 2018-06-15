@@ -1,20 +1,20 @@
-The `HybridHostBuilder` provides a build-in integration with **Microsoft.Extensions.Logging** through the implementation of `ILoggerProvider` class. Internally this class uses a self-descriptive events of Event Tracing for Windows feature and redirects all usage of `ILogger` to the **(application type name).(service type name)** event source.
+The **CoherentSolutions.AspNetCore.ServiceFabric.Hosting** provides a build-in integration with **Microsoft.Extensions.Logging** by providing an implementation `ILoggerProvider` class that uses a self-descriptive events of Event Tracing for Windows feature and redirects all usage of `ILogger` to the **(application type name).(service type name)** event source.
 
-This feature is **enabled** by default but can be disabled on per-listener basis.
+This feature is **disabled** by default but can be enabled on per-listener basis and configured to redirect all event with `LogLevel.Information` and above.
 
 ``` csharp
-new HybridHostBuilder()
+new HostBuilder()
     .ConfigureStatefulServiceHost(
-        serviceHostBuilder =>
+        serviceBuilder =>
         {
-            serviceHostBuilder
+            serviceBuilder
                 .DefineAspNetCoreListener(
                     listenerBuilder =>
                     {
                         listenerBuilder
                             .UseEndpointName("ServiceEndpoint")
                             // Here you can configure logger options.
-                            .UseLoggerOptions(() => new ServiceListenerLoggerOptions());
+                            .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
                     })
                 .DefineRemotingListener(
                     listenerBuilder =>
@@ -22,14 +22,10 @@ new HybridHostBuilder()
                         listenerBuilder
                             .UseEndpointName("ServiceEndpoint2")
                             // Here you can configure logger options.
-                            .UseLoggerOptions(() => new ServiceListenerLoggerOptions());
+                            .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
                     });
         });
 ```
-> **Developer's comment:**
->
-> You can disable the built-in logger provider by passing `ServiceListenerLoggerOptions.Disabled` to `.UseLoggerOptions()` method.
-
 All events has the same structure:
 
 ``` json5 

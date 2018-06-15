@@ -1,4 +1,4 @@
-The `HybridHostBuilder` provides a build-in integration with **Microsoft.Extensions.DependencyInjection** by performing automated registration of all important infrastructure components and making them available for **aspnetcore** controllers and **remoting** implementations.
+The **CoherentSolutions.AspNetCore.ServiceFabric.Hosting** provides a build-in integration with **Microsoft.Extensions.DependencyInjection** by performing automated registration of all important infrastructure components and making them available for **aspnetcore** controllers and **remoting** implementations.
 
 * [Services Registration Infrastructure][1]
 * [Hierarchical Services Registration][2]
