@@ -1,4 +1,4 @@
-The **CoherentSolutions.AspNetCore.ServiceFabric.Hosting** provides a build-in integration with **Microsoft.Extensions.Logging** by providing an implementation `ILoggerProvider` class that uses a self-descriptive events of Event Tracing for Windows feature and redirects all usage of `ILogger` to the **(application type name).(service type name)** event source.
+The **CoherentSolutions.Extensions.Hosting.ServiceFabric** provides a build-in integration with **Microsoft.Extensions.Logging** by providing an implementation `ILoggerProvider` class that uses a self-descriptive events of Event Tracing for Windows feature and redirects all usage of `ILogger` to the **(application type name).(service type name)** event source.
 
 This feature is **disabled** by default but can be enabled on per-listener basis and configured to redirect all event with `LogLevel.Information` and above.
 

@@ -1,8 +1,8 @@
 ## About the project
 
-**CoherentSolutions.AspNetCore.ServiceFabric.Hosting** is a simple project that changes a way how you setup your Reliable Services. This package integrates with [HostBuilder][3] and allows to configure **Reliable Services** with ease using set of builder classes.
+**CoherentSolutions.Extensions.Hosting.ServiceFabric** is a simple project that changes a way how you setup your Reliable Services. This package integrates with [HostBuilder][3] and allows to configure **Reliable Services** with ease using set of builder classes.
 
-The **CoherentSolutions.AspNetCore.ServiceFabric.Hosting** supports:
+The **CoherentSolutions.Extensions.Hosting.ServiceFabric** supports:
 * Configuration of Stateful or Stateless service without a need to implement any infrastructure classes (like `EventSource`, descendant from `StatefulService` or `StatelessService` etc.)
 * Integration with well known packages and components:
     * **Microsoft.Extensions.Logging** i.e. you can use `ILogger` and all of the events / scopes will be redirected to dedicated Event Source. Please see [article][1] for details.

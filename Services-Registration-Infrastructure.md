@@ -1,6 +1,6 @@
 ## Automatic Services Registration
 
-When configuring Stateful or Stateless service **CoherentSolutions.AspNetCore.ServiceFabric.Hosting** automatically manages to register services of the following categories:
+When configuring Stateful or Stateless service **CoherentSolutions.Extensions.Hosting.ServiceFabric** automatically manages to register services of the following categories:
 
 * Default - these services are registered by `HostBuilder` and inside the `HostBuilder.ConfigureServices(...)` methods.
     * [IConfiguration][8]

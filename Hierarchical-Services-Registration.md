@@ -1,4 +1,4 @@
-**CoherentSolutions.AspNetCore.ServiceFabric.Hosting** supports **hierarchical** services registration flow. 
+**CoherentSolutions.Extensions.Hosting.ServiceFabric** supports **hierarchical** services registration flow. 
 
 Let's take a look on the example to understand how it works.
 
@@ -69,7 +69,7 @@ services.AddSingleton(singleton);
 
 The important thing to note is that while **scoped** and **transient** registration are re-registered in the lower DI containers all **singletons** are resolved within own DI container.
 
-In addition **CoherentSolutions.AspNetCore.ServiceFabric.Hosting** provides additional level of DI container at `Point 1.5:`. The mechanics here is absolutely the same as is was in the above example: at `Point 1.5:` there would be additional DI container creates with **scoped** and **transient** registrations re-registered and **singletons** resolved within own DI container. 
+In addition **CoherentSolutions.Extensions.Hosting.ServiceFabric** provides additional level of DI container at `Point 1.5:`. The mechanics here is absolutely the same as is was in the above example: at `Point 1.5:` there would be additional DI container creates with **scoped** and **transient** registrations re-registered and **singletons** resolved within own DI container. 
 
 The listeners in turn will now consume `Point 1.5:` DI container.
 

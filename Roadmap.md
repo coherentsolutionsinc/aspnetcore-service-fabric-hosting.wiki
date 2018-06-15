@@ -1,12 +1,10 @@
 Here is a list of items we already done:
 
-- [x] [Publish pre-release version of CoherentSolutions.AspNetCore.ServiceFabric.Hosting][8]
+- [x] [Publish pre-release version of CoherentSolutions.Extensions.Hosting.ServiceFabric][8]
 
 Here is a list of items we will implement:
 
 * [Support for configuring ASP.NET Core Listeners][1]
-  -  [x] Kestrel
-  -  [ ] Web Listener
 
 > **Developer's comment:**
 >
