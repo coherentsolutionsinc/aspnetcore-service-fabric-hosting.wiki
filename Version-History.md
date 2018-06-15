@@ -1,6 +1,7 @@
 ## Version 0.8.1-alpha
 
 * Now this package is integrates into [HostBuilder][4] and allows easy-to-use configuration flow for Reliable Services.
+* Renamed project to **CoherentSolutions.Extensions.Hosting.ServiceFabric** 
 
 ## Version 0.7.2-alpha
 
