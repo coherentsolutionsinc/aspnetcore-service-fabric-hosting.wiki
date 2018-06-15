@@ -10,7 +10,7 @@ Here is a list of items we will implement:
 >
 > The goal is to have support for configuring all the types of ASP.NET Core listeners.
 
-* [Support for configuring Remoting V1 and V2 Listeners][2]
+* [Support for configuring Remoting Listeners][2]
 
 > **Developer's comment:**
 >
