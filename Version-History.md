@@ -1,6 +1,6 @@
 ## Version 0.8.1-alpha
 
-There is a significant change. Now this package is about extending [HostBuilder][4] to allow easy-to-use building flow when configuring Reliable Services.
+* Now this package is integrates into [HostBuilder][4] and allows easy-to-use configuration flow for Reliable Services.
 
 ## Version 0.7.2-alpha
 
