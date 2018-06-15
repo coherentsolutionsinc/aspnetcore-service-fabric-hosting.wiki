@@ -18,9 +18,9 @@ new HostBuilder()
             services.AddSingleton(singleton);
         })
     .ConfigureStatefulServiceHost(
-        serviceHostBuilder =>
+        serviceBuilder =>
         {
-            serviceHostBuilder
+            serviceBuilder
                 // Point 2:
                 .DefineAspNetCoreListener(
                     listenerBuilder =>
@@ -82,9 +82,9 @@ new HostBuilder()
         {
         })
     .ConfigureStatefulServiceHost(
-        serviceHostBuilder =>
+        serviceBuilder =>
         {
-            serviceHostBuilder
+            serviceBuilder
                 // Point 1.5:
                 .ConfigureDependencies(
                     dependencies =>
