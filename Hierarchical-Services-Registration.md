@@ -111,4 +111,6 @@ new HostBuilder()
 
 > **Developer's comment**
 > 
-> The only exception from this rule are open-generic singletons. They would be instantiated separately in each DI container.
+> There are several types of services that aren't promoted:
+> * No `IHostedService` services registered in `ConfigureServices(...)` aka **Point 1** are propagated to the lower DI containers.
+> * No open-generic singletons are kept as singletons. They would be instantiated separately in each of DI containers.
