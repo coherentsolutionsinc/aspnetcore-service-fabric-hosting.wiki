@@ -1,6 +1,10 @@
+## Version 0.8.2-alpha
+
+* [fixed] A bug when ServiceType was registered multiple times ([issue][5])
+
 ## Version 0.8.1-alpha
 
-* Now this package is integrates into [HostBuilder][4] and allows easy-to-use configuration flow for Reliable Services.
+* Now this package is integrates into [HostBuilder][4] and allows easy-to-use configuration flow for Reliable Services
 * Renamed project to **CoherentSolutions.Extensions.Hosting.ServiceFabric** 
 
 ## Version 0.7.2-alpha
@@ -24,3 +28,4 @@
 [2]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/6
 [3]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Hierarchical-Services-Registration
 [4]: https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
+[5]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/30
