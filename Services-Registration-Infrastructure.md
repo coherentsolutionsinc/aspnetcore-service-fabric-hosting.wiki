@@ -76,7 +76,55 @@ There are also specific services registrations done on the listener type basis:
 
 ## Custom Services Registration
 
-Custom services registration is performed on listener basis:
+Custom services registration can be performed on **host**, **service**, **delegate** and **listeners** levels. Please see [here][11] for details about services registration hierarchy.
+
+* **host**
+    ``` csharp
+    new HostBuilder()
+        .ConfigureServices(
+            services => 
+            {
+                services.AddTransient<IClass, ClassImpl>();
+            })
+        .Build();
+    ```
+
+* **service**
+    ``` csharp
+    new HostBuilder()
+        .ConfigureStatefulServiceHost(
+            serviceBuilder =>
+            {
+                serviceBuilder
+                    .ConfigureDependencies(
+                        dependencies => 
+                        {
+                            dependencies.AddTransient<IClass, ClassImpl>();
+                        });
+            })
+        .Build();
+    ```
+
+* **delegate**
+    ``` csharp
+    new HostBuilder()
+        .ConfigureStatefulServiceHost(
+            serviceBuilder =>
+            {
+                serviceBuilder
+                    .DefineDelegate(
+                        delegateBuilder =>
+                        {
+                            delegateBuilder
+                                .ConfigureDependencies(
+                                    services =>
+                                    {
+                                        services.AddTransient<IClass, ClassImpl>();
+                                    })
+                        });
+            })
+        .Build();
+    ```
 
 * **aspnetcore** listener:
     * Startup.ConfigureServices(...)
@@ -159,3 +207,4 @@ All services registered on listener basis are local to listener and aren't share
 [8]:  https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.configuration.iconfiguration?view=aspnetcore-2.1 "docs.microsoft.com: IConfiguration"
 [9]:  https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostingenvironment?view=aspnetcore-2.1 "docs.microsoft.com: IHostingEnvironment"
 [10]: https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
+[11]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Hierarchical-Services-Registration "Hierarchical Services Registration"
