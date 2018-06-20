@@ -152,26 +152,6 @@ Custom services registration can be performed on **host**, **service**, **delega
                 })
             .Build();
         ```
-    * ListenerBuilder.ConfigureDependencies(...)
-        ``` csharp
-        new HostBuilder()
-            .ConfigureStatefulServiceHost(
-                serviceBuilder =>
-                {
-                    serviceBuilder
-                        .DefineAspNetCoreListener(
-                            listenerBuilder =>
-                            {
-                                listenerBuilder
-                                    .ConfigureDependencies(
-                                        services =>
-                                        {
-                                            services.AddTransient<IClass, ClassImpl>();
-                                        })
-                            });
-                })
-            .Build();
-        ```
     All these methods are equal.
 * **remoting** listener:
     * ListenerBuilder.ConfigureDependencies(...)
