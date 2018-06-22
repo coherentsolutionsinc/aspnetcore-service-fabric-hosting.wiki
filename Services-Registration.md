@@ -92,7 +92,7 @@ Custom services registration can be performed on **host**, **service**, **delega
 * **service**
     ``` csharp
     new HostBuilder()
-        .ConfigureStatefulServiceHost(
+        .DefineStatefulServiceHost(
             serviceBuilder =>
             {
                 serviceBuilder
@@ -108,7 +108,7 @@ Custom services registration can be performed on **host**, **service**, **delega
 * **delegate**
     ``` csharp
     new HostBuilder()
-        .ConfigureStatefulServiceHost(
+        .DefineStatefulServiceHost(
             serviceBuilder =>
             {
                 serviceBuilder
@@ -131,7 +131,7 @@ Custom services registration can be performed on **host**, **service**, **delega
     * IWebHostBuilder.ConfigureServices(...)
         ``` csharp
         new HostBuilder()
-            .ConfigureStatefulServiceHost(
+            .DefineStatefulServiceHost(
                 serviceBuilder =>
                 {
                     serviceBuilder
@@ -157,7 +157,7 @@ Custom services registration can be performed on **host**, **service**, **delega
     * ListenerBuilder.ConfigureDependencies(...)
         ``` csharp
         new HostBuilder()
-            .ConfigureStatefulServiceHost(
+            .DefineStatefulServiceHost(
                 serviceBuilder =>
                 {
                     serviceBuilder

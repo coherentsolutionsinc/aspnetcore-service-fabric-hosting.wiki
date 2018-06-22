@@ -1,6 +1,13 @@
+## Version 0.9.4-alpha
+
+* **[breaking change]** Replace `ConfigureStatefulService(...)` and `ConfigureStatelessService(...)` with `DefineStatefulService(...)` and `DefineStatelessService(...)` methods. This is related to the updated behavior of these methods - previously their behavior was additive and used to configure single stateful or stateless service, now each call to `Define*Service(...)` would result in a separate service configuration flow. In general this allows to [configure multiple services from the same code package][7] in one place.
+* **[breaking change]** Removed `ConfigureDependencies(...)` from **aspnetcore** listener because there is no generic way to override `IServiceCollection` used by `WebHostBuilder`.
+* **[added]** A way to override dependencies container used in **service**, **delegate** and **remoting** listeners by calling `UseDependencies(...)`.
+* **[added]** A way to define a **delegate** to execute in service `RunAsync(...)` method ([article][6])
+
 ## Version 0.8.2-alpha
 
-* [fixed] A bug when ServiceType was registered multiple times ([issue][5])
+* **[fixed]** A bug when ServiceType was registered multiple times ([issue][5])
 
 ## Version 0.8.1-alpha
 
@@ -9,16 +16,16 @@
 
 ## Version 0.7.2-alpha
 
-* [added] Support for Service Remoting
-* [added] Support for Hierarchical Services Registration when configuring Stateful or Stateless Service ([article][3])
+* **[added]** Support for Service Remoting
+* **[added]** Support for Hierarchical Services Registration when configuring Stateful or Stateless Service ([article][3])
 
 ## Version 0.6.3-alpha
 
-* [fixed] A bug when minimal configuration of `IWebHost` throw an exception ([issue][2])
+* **[fixed]** A bug when minimal configuration of `IWebHost` throw an exception ([issue][2])
 
 ## Version 0.6.2-alpha
 
-* [added] Support for Microsoft.Extensions.Logging event redirection to ETW ([article][1]).
+* **[added]** Support for Microsoft.Extensions.Logging event redirection to ETW ([article][1]).
 
 ## Version 0.5.1-alpha
 
@@ -29,3 +36,5 @@
 [3]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Hierarchical-Services-Registration
 [4]: https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
 [5]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/30
+[6]: "delegates intro" article
+[7]: 'multiple services'

@@ -17,7 +17,7 @@ new HostBuilder()
             services.AddTransient<ITransientService, TransientService>();
             services.AddSingleton(singleton);
         })
-    .ConfigureStatefulServiceHost(
+    .DefineStatefulServiceHost(
         serviceBuilder =>
         {
             serviceBuilder
@@ -86,7 +86,7 @@ new HostBuilder()
         services =>
         {
         })
-    .ConfigureStatefulServiceHost(
+    .DefineStatefulServiceHost(
         serviceBuilder =>
         {
             serviceBuilder

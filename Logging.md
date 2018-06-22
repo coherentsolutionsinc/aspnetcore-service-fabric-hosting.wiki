@@ -4,10 +4,17 @@ This feature is **disabled** by default but can be enabled on per-listener basis
 
 ``` csharp
 new HostBuilder()
-    .ConfigureStatefulServiceHost(
+    .DefineStatefulServiceHost(
         serviceBuilder =>
         {
             serviceBuilder
+                .DefineDelegate(
+                    delegateBuilder =>
+                    {
+                        delegateBuilder
+                            // Here you can configure logger options.
+                            .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
+                    })
                 .DefineAspNetCoreListener(
                     listenerBuilder =>
                     {
@@ -26,7 +33,7 @@ new HostBuilder()
                     });
         });
 ```
-All events has the same structure:
+All events has the same structure (only the data in `Payload` section can differ):
 
 ``` json5 
 {
@@ -41,7 +48,7 @@ All events has the same structure:
   "ActivityID": null,
   "RelatedActivityID": null,
   "Payload": {
-    "EndpointName": "ServiceEndpoint",
+    "EndpointName": "ServiceEndpoint", // *Listeners specific*
     "EventId": 10,
     "EventName": "My Event",
     "EventCategoryName": "StatefulService.Startup",

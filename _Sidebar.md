@@ -4,6 +4,7 @@
 * [**Roadmap**][7]
 * [**Version History**][8]
 * [**Getting Started**][9]
+  * [**Naming**][13]
   * [**Defining Service**][10]
   * [**Defining Delegates**][11]
   * [**Defining Listeners**][12]
@@ -25,3 +26,4 @@
 [10]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services
 [11]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates
 [12]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners
+[12]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming
