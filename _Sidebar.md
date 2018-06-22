@@ -26,4 +26,4 @@
 [10]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services
 [11]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates
 [12]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners
-[12]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming
+[13]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming
