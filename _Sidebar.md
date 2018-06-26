@@ -1,7 +1,6 @@
 # Contents
 
 * [**Home**][1]
-* [**Roadmap**][7]
 * [**Version History**][8]
 * [**Getting Started**][9]
   * [**Defining Service**][10]
@@ -19,7 +18,6 @@
 [4]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection
 [5]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Services-Registration
 [6]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Hierarchical-Services-Registration
-[7]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Roadmap
 [8]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Version-History
 [9]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Getting-Started
 [10]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services
