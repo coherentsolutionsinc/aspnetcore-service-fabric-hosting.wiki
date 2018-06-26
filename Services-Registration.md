@@ -72,11 +72,11 @@ There are also specific services registrations done on the listener type basis:
 
 > **Developer's comment:**
 >
-> It is important to understand that specific services registrations and service agnostics registrations can point to the same instances i.e. `StatefulServiceContext` and `ServiceContext` would point to the same instance.
+> It is important to understand that specific services registrations and service agnostics registrations point to the same instances i.e. `StatefulServiceContext` and `ServiceContext` would point to the same instance.
 
 ## Custom Services Registration
 
-Custom services registration can be performed on **host**, **service**, **delegate** and **listeners** levels. Please see [here][11] for details about services registration hierarchy.
+Custom services registration can be performed on **host**, **service**, **delegate** and **listeners** building blocks. Please see [here][11] for details about services registration hierarchy.
 
 * **host**
     ``` csharp

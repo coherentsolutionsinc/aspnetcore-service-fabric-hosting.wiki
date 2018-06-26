@@ -6,7 +6,7 @@
 
 ## Introduction
 
-Every Service Fabric service has to do several thing to run in Service Fabric:
+Every Service Fabric service has to do several thing to become part of Service Fabric:
 1. It should register himself using `ServiceRuntime.RegisterServiceAsync(...)` method.
 2. Have a special class inherited from `StatefulService` or `StatelessService` class that implements either `CreateServiceReplicaListeners(...)` | `CreateServiceInstanceListeners(...)` or `RunAsync(...)` or both of them depending on the service logic and capabilities.
 
@@ -29,9 +29,9 @@ new HostBuilder()
     .Run()
 ```
 
-All service related logic is concentrated in `serviceBuilder` accessible in configuration action.
+Configuration of service is done using `serviceBuilder` accessible in configuration action.
 
-Here are the list of available methods:
+Here is the list of available methods:
 
 * `UseServiceType(...)` is used to set name of the service type replica or instance of what current configuration represents.
     ``` csharp
@@ -75,7 +75,7 @@ Here are the list of available methods:
     ``` 
     For capabilities of **aspNetListenerBuilder** please see [here][5]
 
-* `DefineRemotingListener(...)` is used to define a new **remoting** based listener _(currently only listeners based on Kestrel server are supported)_. Remoting listener is used to allow communication through Service Fabric [Remoting V2][7]
+* `DefineRemotingListener(...)` is used to define a new **remoting** based listener. Remoting listener is used to allow communication through Service Fabric [Remoting V2][7]
     ``` csharp
     ...
 
@@ -167,7 +167,7 @@ new HostBuilder()
 >
 > When configuring multiple services and some of this services use [shared process][9] hosting model then all their `static` variables and instance are shared too.
 
-You can found sample application [here][8]
+You can found sample application [here][10]
 
 [1]:  https://www.nuget.org/packages/Microsoft.Extensions.Hosting
 [2]:  https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
@@ -177,6 +177,4 @@ You can found sample application [here][8]
 [7]:  https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-communication-remoting
 [8]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-service
 [9]:  https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-hosting-model
-[11]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#introduction
-[12]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-single-service
-[13]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-multiple-services
+[10]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-multiple-services
