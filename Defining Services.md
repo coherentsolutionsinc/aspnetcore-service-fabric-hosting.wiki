@@ -175,9 +175,8 @@ You can found sample application [here][8]
 [5]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#defining-an-aspnetcore-listener
 [6]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#defining-a-remoting-listener
 [7]:  https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-communication-remoting
-[8]:  simple_example_application_with_one_service
+[8]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-service
 [9]:  https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-hosting-model
-[10]: simple_example_application_with_two_service
 [11]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#introduction
 [12]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-single-service
 [13]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-multiple-services
