@@ -11,6 +11,10 @@
   * [**Dependency Injection**][4]
     * [**Services Registration**][5]
     * [**Hierarchical Services Registration**][6]
+* [**Samples**][13]
+  * [**Defining Service**][14]
+  * [**Defining Multiple Services**][15]
+  * [**Hierarchical Services Registration**][16]
 
 [1]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki
 [2]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Integration
@@ -24,3 +28,6 @@
 [11]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates
 [12]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners
 [13]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming
+[14]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-service
+[15]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-multiple-services
+[16]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/hierarchical-services-registration
