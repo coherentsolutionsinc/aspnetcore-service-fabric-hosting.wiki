@@ -23,8 +23,8 @@ We have both documentation and sample to get started.
 **CoherentSolutions.Extensions.Hosting.ServiceFabric** supports:
 * Configuration of Stateful or Stateless service without a need to implement any infrastructure classes (like `EventSource`, descendant from `StatefulService` or `StatelessService` etc.)
 * Integration with well known packages and components:
-    * **Microsoft.Extensions.Logging** i.e. you can use `ILogger` and all of the events / scopes will be redirected to dedicated Event Source ([details][1]).
-    * **Microsoft.Extensions.DependencyInjection** i.e. you can request and register dependencies using standard approach ([details][2]).
+    * [Microsoft.Extensions.Logging][1] i.e. you can use `ILogger` and all of the events / scopes will be redirected to dedicated Event Source.
+    * [Microsoft.Extensions.DependencyInjection][2] i.e. you can request and register dependencies using standard dependency injection container.
 
 [1]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Logging
 [2]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection
