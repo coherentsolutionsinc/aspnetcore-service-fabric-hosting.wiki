@@ -8,9 +8,16 @@ We have both documentation and sample to get started.
 
 ### Documentation
 
+#### Building Blocks
+
 * [Defining Services][4] - this document describes how to define one or more services.
 * [Defining Delegates][5] - this document describes how to define delegates used to execute service's background jobs.
 * [Defining Listeners][6] - this document describes how to define listener used to handle service's requests.
+
+#### Infrastructure Support
+
+* [Using Logging][1] - this document describes how to use build-in logging capabilities and how it is integrated with the default logging pipeline and ETW.
+* [Using Dependency Injection][2] - this document describes how to use build-in dependency injection capabilities and how it is integrated with the default services registration flow.
 
 ### Samples
 
@@ -23,8 +30,8 @@ We have both documentation and sample to get started.
 **CoherentSolutions.Extensions.Hosting.ServiceFabric** supports:
 * Configuration of Stateful or Stateless service without a need to implement any infrastructure classes (like `EventSource`, descendant from `StatefulService` or `StatelessService` etc.)
 * Integration with well known packages and components:
-    * **Microsoft.Extensions.Logging** ([link][1]) i.e. you can use `ILogger` and all of the events / scopes will be redirected to dedicated Event Source.
-    * **Microsoft.Extensions.DependencyInjection** ([link][2]) i.e. you can request and register dependencies using standard dependency injection container.
+    * **Microsoft.Extensions.Logging**i.e. you can use `ILogger` and all of the events / scopes will be redirected to dedicated Event Source.
+    * **Microsoft.Extensions.DependencyInjection**i.e. you can request and register dependencies using standard dependency injection container.
 
 [1]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Logging
 [2]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection
