@@ -1,44 +1,33 @@
-## About the project
+## Understanding the Project
 
-**CoherentSolutions.Extensions.Hosting.ServiceFabric** is a simple project that changes a way how you setup your Reliable Services. This package integrates with [HostBuilder][3] and allows to configure **Reliable Services** with ease using set of `builder` classes.
+Internally **CoherentSolutions.Extensions.Hosting.ServiceFabric** is an extension to [HostBuilder][1]. All the configuration infrastructure is split into _building blocks_: **service**, **delegate** and **listener**. Each _building block_ has it's own _configuration builder_.
 
-## Getting Started
+> All _building blocks_ has common structure and share the naming and coding conventions. More information can be found [here][2].
 
-We have both documentation and sample to get started.
+Building blocks documentation:
 
-### Documentation
+* [Defining Services][3] - this document describes how to use **service** building block to configure entry point one or more **reliable services**.
+* [Defining Delegates][4] - this document describes how to use **delegate** building block to configure background job execution on services `RunAsync(...)`.
+* [Defining Listeners][5] - this document describes how to use **listener** building block to configure both **aspnetcore** and **remoting** listeners.
 
-#### Building Blocks
+Infrastructure support:
 
-* [Defining Services][4] - this document describes how to define one or more services.
-* [Defining Delegates][5] - this document describes how to define delegates used to execute service's background jobs.
-* [Defining Listeners][6] - this document describes how to define listener used to handle service's requests.
+* [Understanding Logging][6] - this document describes how build-in logging capabilities work and how they can be configured and customized.
+* [Understanding Dependency Injection][7] - this document describes how build-in dependency injection capabilities work and how the can be configured and customized.
 
-#### Infrastructure Support
+Samples:
 
-* [Using Logging][1] - this document describes how to use build-in logging capabilities and how it is integrated with the default logging pipeline and ETW.
-* [Using Dependency Injection][2] - this document describes how to use build-in dependency injection capabilities and how it is integrated with the default services registration flow.
+* [Defining Service][8] - this sample demonstrates how to configure simple service.
+* [Defining Multiple Service][9] - this sample demonstrates how to configure multiple services at once.
+* [Hierarchical Services Registration][10] - this sample demonstrates how to use hierarchical service registrations to share registration across service listeners.
 
-### Samples
-
-* [Defining Service][7] - this sample demonstrates how to configure simple service.
-* [Defining Multiple Service][8] - this sample demonstrates how to configure multiple services at once.
-* [Hierarchical Services Registration][9] - this sample demonstrates how to use hierarchical service registrations to share registration across service listeners.
-
-## Integration
-
-**CoherentSolutions.Extensions.Hosting.ServiceFabric** supports:
-* Configuration of Stateful or Stateless service without a need to implement any infrastructure classes (like `EventSource`, descendant from `StatefulService` or `StatelessService` etc.)
-* Integration with well known packages and components:
-    * **Microsoft.Extensions.Logging**i.e. you can use `ILogger` and all of the events / scopes will be redirected to dedicated Event Source.
-    * **Microsoft.Extensions.DependencyInjection**i.e. you can request and register dependencies using standard dependency injection container.
-
-[1]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Logging
-[2]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection
-[3]: https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
-[4]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services
-[5]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates
-[6]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners
-[7]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-service
-[8]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-multiple-services
-[9]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/hierarchical-services-registration
+[1]:  https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
+[2]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming
+[3]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services
+[4]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates
+[5]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners
+[6]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging
+[7]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection
+[8]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-service
+[9]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-multiple-services
+[10]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/hierarchical-services-registration

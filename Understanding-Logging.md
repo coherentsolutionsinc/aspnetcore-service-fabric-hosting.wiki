@@ -1,6 +1,6 @@
 The **CoherentSolutions.Extensions.Hosting.ServiceFabric** provides a build-in integration with **Microsoft.Extensions.Logging** by providing an implementation `ILoggerProvider` class that uses a self-descriptive events of Event Tracing for Windows feature and redirects all usage of `ILogger` to the **(application type name).(service type name)** event source.
 
-This feature is **disabled** by default but can be enabled on building block basis and configured to redirect all event with `LogLevel.Information` and above.
+> This feature is **disabled** by default but can be enabled on building block basis and configured to redirect all event with `LogLevel.Information` and above.
 
 ``` csharp
 new HostBuilder()
@@ -12,27 +12,23 @@ new HostBuilder()
                     delegateBuilder =>
                     {
                         delegateBuilder
-                            // Here you can configure logger options.
                             .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
                     })
                 .DefineAspNetCoreListener(
                     listenerBuilder =>
                     {
                         listenerBuilder
-                            .UseEndpointName("ServiceEndpoint")
-                            // Here you can configure logger options.
                             .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
                     })
                 .DefineRemotingListener(
                     listenerBuilder =>
                     {
                         listenerBuilder
-                            .UseEndpointName("ServiceEndpoint2")
-                            // Here you can configure logger options.
                             .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
                     });
         });
 ```
+
 All events has the same structure (only the data in `Payload` section can differ):
 
 ``` json5 
@@ -70,7 +66,7 @@ All events has the same structure (only the data in `Payload` section can differ
 >
 > The 'Id' and 'Message' fields of the general event structure aren't supported when using self-descriptive events in ETW. Please see Vance Morrison [comment][1].
 
-`EventName` and `EventCategory` can be controlled when writing the events:
+`EventName` and `EventCategory` are controlled when writing the events:
 
 ``` csharp
 var logger = context.RequestServices.GetService<ILogger<Startup>>(); // EventCategoryName
@@ -78,7 +74,7 @@ var logger = context.RequestServices.GetService<ILogger<Startup>>(); // EventCat
 logger.LogInformation(new EventId(-1 /* This value is ignored */, "My Event" /* EventName */), "My Message");
 ```
 
-`EventMetadata` and `EventStackTrace` can be controller by settings `IncludeMetadata` and `IncludeExceptionStackTrace` properties.
+`EventMetadata` and `EventStackTrace` are controlled by settings `IncludeMetadata` and `IncludeExceptionStackTrace` properties.
 
 ``` csharp
 UseLoggerOptions(
@@ -86,6 +82,16 @@ UseLoggerOptions(
     {
         IncludeMetadata = true,
         IncludeExceptionStackTrace = true
+    })
+```
+
+`LogLevel` is controlled by setting `LogLevel` property.
+
+``` csharp
+UseLoggerOptions(
+    () => new ServiceListenerLoggerOptions
+    {
+        LogLevel = LogLevel.Information
     })
 ```
 

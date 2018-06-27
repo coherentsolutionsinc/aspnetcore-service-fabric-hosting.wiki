@@ -1,4 +1,4 @@
-All building blocks of **CoherentSolutions.Extensions.Hosting.ServiceFabric** obey certain naming convention for all defined methods.
+All _building blocks_ of **CoherentSolutions.Extensions.Hosting.ServiceFabric** share the same naming convention to express configuration methods behavior.
 
 ## Use*(...) Methods
 
@@ -87,6 +87,6 @@ new HostBuilder()
             //   | 
             // Now there are two listeners in total.
         })
-        
+
 ...
 ```
