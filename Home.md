@@ -1,8 +1,16 @@
+## About the Wiki
+
+Welcome to the **CoherentSolutions.Extensions.Hosting.ServiceFabric**'s Wiki!
+
+Here you can find technical information, tutorials and sample applications.
+
 ## Understanding the Project
 
-Internally **CoherentSolutions.Extensions.Hosting.ServiceFabric** is an extension to [HostBuilder][1]. All the configuration infrastructure is split into _building blocks_: **service**, **delegate** and **listener**. Each _building block_ has it's own _configuration builder_.
+**CoherentSolutions.Extensions.Hosting.ServiceFabric** _(Project)_ is a self-container solution designed as an extension to already existing [HostBuilder][1]. 
 
-> All _building blocks_ has common structure and share the naming and coding conventions. More information can be found [here][2].
+**Project** provides a rich configuration support for configuring **Reliable Services**. The configuration is based on _building blocks_: **service**, **delegate** and **listener** used to build service setup. The building blocks are configured using specialized _builders_.
+
+> All _builders_ has common structure and share the naming and coding conventions. More information can be found [here][2].
 
 Building blocks documentation:
 
