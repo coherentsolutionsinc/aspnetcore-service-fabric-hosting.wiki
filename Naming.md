@@ -74,15 +74,9 @@ new HostBuilder()
         {
             serviceBuilder
                 .DefineAspNetCoreListener( // <-- Create new listener for 'endpoint1'
-                    listenerBuilder =>
-                    {
-                        listenerBuilder.UseEndpointName("endpoint1");
-                    })
+                    listenerBuilder => { ... })
                 .DefineAspNetCoreListener( // <-- Create new listener for 'endpoint2'
-                    listenerBuilder =>
-                    {
-                        listenerBuilder.UseEndpointName("endpoint2");
-                    });
+                    listenerBuilder => { ... });
             //   ^ 
             //   | 
             // Now there are two listeners in total.

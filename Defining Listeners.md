@@ -20,19 +20,18 @@ new HostBuilder()
 
 The `listenerBuilder` is implements various methods for setting up a `IWebHost` execution inside of Service Fabric. 
 
-* `UseEndpointName(...)` is used to set the name of endpoint resource defined in the `ServiceManifest.xml`. Setting the endpoint **name** automatically instructs infrastructure to use the configuration from the endpoint resource and set the Service Fabric listener's name to endpoint name.
+* `UseEndpoint(...)` is used to set the name of endpoint resource defined in the `ServiceManifest.xml`. Setting the endpoint automatically instructs infrastructure to use the configuration from the endpoint resource and set the Service Fabric listener's name to the name of endpoint resource.
     ``` csharp
     ...
 
     .DefineAspNetCoreListener(
         listenerBuilder => 
         {
-            listenerBuilder.UseEndpointName("ServiceEndpoint");
+            listenerBuilder.UseEndpoint("ServiceEndpoint");
         })
     
     ...
     ``` 
-    > Setting the endpoint **name** automatically instructs listener to use the configuration from the endpoint resource and set the listener name inside SF.
 
 * `UseUniqueServiceUrlIntegration()` is used to set Service Fabric integration options to use [Unique Url][1] strategy. This setting correlate with `UseReverseProxyIntegration()` so only one of them is used.
     ``` csharp
@@ -103,14 +102,14 @@ new HostBuilder()
 
 The `listenerBuilder` is implements various methods for setting up Remoting V2 communication endpoint. 
 
-* `UseEndpointName(...)` is used to set the name of endpoint resource defined in the `ServiceManifest.xml`. Setting the endpoint **name** automatically instructs infrastructure to use the configuration from the endpoint resource and set the Service Fabric listener's name to endpoint name.
+* `UseEndpoint(...)` is used to set the name of endpoint resource defined in the `ServiceManifest.xml`. Setting the endpoint automatically instructs infrastructure to use the configuration from the endpoint resource and set the Service Fabric listener's name to the name of endpoint resource.
     ``` csharp
     ...
 
     .DefineRemotingListener(
         listenerBuilder => 
         {
-            listenerBuilder.UseEndpointName("ServiceEndpoint");
+            listenerBuilder.UseEndpoint("ServiceEndpoint");
         })
     
     ...
