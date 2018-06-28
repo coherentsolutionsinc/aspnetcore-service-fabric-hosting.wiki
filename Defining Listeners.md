@@ -116,12 +116,12 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     ...
     ``` 
 
-* `UseImplementation<TImplementation>()` is used to set the remoting actions implementation. 
+* `UseImplementation<TImplementation>(...)` is used to set the remoting actions implementation. 
 
     The implementation consists from the _implementation interface_ and _implementation class_.
 
 
-    The _implementation interface_ is always inherited [IService](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.iservice?view=azure-dotnet).
+    The _implementation interface_ is always inherited from [IService](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.iservice?view=azure-dotnet).
 
     ``` csharp
     public interface IApiService : IService
@@ -130,7 +130,7 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     }
     ```
 
-    The _implementation class_ of this interface looks like:
+    The _implementation class_ implements the _implementation interface_.
 
     ``` csharp
     public class ApiServiceImpl : IApiService
@@ -142,7 +142,7 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     }
     ```
 
-    Now `ApiServiceImpl` can be used to define remoting listener.
+    The implementation can be specified either as 'type' or as 'factory function'.
 
     ``` csharp
     ...
@@ -150,58 +150,25 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     .DefineRemotingListener(
         listenerBuilder => 
         {
-            listenerBuilder.UseImplementation<ApiServiceImpl>();
+            listenerBuilder.UseImplementation<ApiServiceImpl>(); // <-- as 'type'
+            listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl()); // <-- as 'factory function'
         })
     
     ...
     ``` 
-    > When implementation is specified as 'type' then all its dependencies (i.e. constructor arguments) are resolved using DI container.
+    > When implementation is specified as 'type' then all its dependencies (i.e. constructor arguments) are resolved using **Listener Level** dependency injection container.
 
-    There is a way to specify implementation not as 'type' but as 'factory function'.
-
+* `UseSerializer<TSerializer>(...)` is used to set custom [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet) serializer. The serializer can be specified either as 'type' or as 'factory function'.
     ``` csharp
     ...
 
     .DefineRemotingListener(
         listenerBuilder => 
         {
-            listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl());
+            listenerBuilder.UseSerializer<TSerializer>(); // <-- as 'type'
+            listenerBuilder.UseSerializer<TSerializer>(() => new SerializerImpl()); // <-- as 'factory function'
         })
     
     ...
     ``` 
-    > When implementation is specified as 'factory function' then all its dependencies must be satisfied externally.
-
-* `UseSerializer<TSerializer>(...)` is used to specify custom [IServiceRemotingMessageSerializationProvider][4] serializer to use.
-    ``` csharp
-    ...
-
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseSerializer<TSerializer>();
-        })
-    
-    ...
-    ``` 
-    > When serializer is specified as 'type' then all its dependencies (i.e. constructor arguments) are resolved using DI container.
-
-    There is a way to specify serializer not as 'type' but as 'factory function'.
-
-     ``` csharp
-    ...
-
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseSerializer<TSerializer>(() => /* serializer */);
-        })
-    
-    ...
-    ``` 
-    > When serializer is specified as 'factory function' then all its dependencies must be satisfied externally.
-
-[1]: https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-communication-aspnetcore#service-fabric-integration-middleware
-[2]: https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.aspnetcore.kestrelcommunicationlistener?view=azure-dotnet
-[3]: https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.iservice?view=azure-dotnet
-[4]: https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet
+    > When serializer is specified as 'type' then all its dependencies (i.e. constructor arguments) are resolved using **Listener Level** dependency injection container.
