@@ -26,7 +26,7 @@ All _building blocks_ have certain services available by default. These services
         >
         > For **remoting** listener only `Microsoft.Extensions.Hosting.IHostingEnvironment` is registered.
     * More registration by `HostBuilder`.
-* Service Level - these service related dependencies are registered by infrastructure.
+* Service Level - these service are registered by the infrastructure and are specific to the service replica.
     * Base - these services are registered using base classes and instances.
         * [ServiceContext](https://docs.microsoft.com/en-us/dotnet/api/system.fabric.servicecontext?view=azure-dotnet)
         * [IServicePartition](https://docs.microsoft.com/en-us/dotnet/api/system.fabric.iservicepartition?view=azure-dotnet)
@@ -59,7 +59,7 @@ All _building blocks_ have certain services available by default. These services
     * Stateless Service - these services are registered when configuring Stateless Service.
         * [StatelessServiceContext](https://docs.microsoft.com/dotnet/api/system.fabric.statelessservicecontext?view=azure-dotnet)
         * [IStatelessServicePartition](https://docs.microsoft.com/dotnet/api/system.fabric.istatelessservicepartition?view=azure-dotnet)
-* Listener Level - these listener related dependencies are registered by infrastructure.
+* Listener Level - these service are registered by the infrastructure and are specific to the service replica listener.
     * Base - these services are registered using base classes and instances.
         * IServiceHostListenerInformation
             ``` csharp
