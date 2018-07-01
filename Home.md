@@ -8,7 +8,7 @@ Here you can find technical information, tutorials and sample applications.
 
 **CoherentSolutions.Extensions.Hosting.ServiceFabric** _(Project)_ is a self-container solution designed as an extension to already existing [HostBuilder][1]. 
 
-**Project** provides a rich configuration support for configuring **Reliable Services**. The configuration is based on _building blocks_: **service**, **delegate** and **listener** used to build service setup. The building blocks are configured using specialized _builders_.
+**Project** provides a rich configuration support for configuring **Reliable Services**. The configuration is based on _building blocks_: **service**, **delegate** and **listener** each of them is configured using specialized _builders_.
 
 > All _builders_ has common structure and share the naming and coding conventions. More information can be found [here][2].
 
