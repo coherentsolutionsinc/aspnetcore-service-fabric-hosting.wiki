@@ -1,11 +1,11 @@
 ## Contents
 
-* [Introduction](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection#introduction)
-* [Build-in Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection#build-in-dependency-injection)
-* [Hierarchical Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection#hierarchical-dependency-injection)
-* [Using Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection#using-dependency-injection)
-    * [Services Registration](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection#services-registration)
-    * [Services Consumption](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection#services-consumption)
+* [Introduction](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#introduction)
+* [Build-in Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#build-in-dependency-injection)
+* [Hierarchical Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#hierarchical-dependency-injection)
+* [Using Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#using-dependency-injection)
+    * [Services Registration](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#services-registration)
+    * [Services Consumption](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#services-consumption)
 
 ## Introduction
 
