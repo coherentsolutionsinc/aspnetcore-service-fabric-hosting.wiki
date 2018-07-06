@@ -8,8 +8,8 @@
   * [**Defining Delegates**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates)
   * [**Defining Listeners**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners)
 * **CROSS CUTTING**
-  * [**Logging**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Logging)
-  * [**Dependency Injection**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Dependency-Injection)
+  * [**Understanding Logging**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging)
+  * [**Understanding Dependency Injection**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection)
 * **INTERNALS**
   * [**Naming**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming)
 * **SAMPLES**
