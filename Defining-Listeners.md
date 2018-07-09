@@ -115,6 +115,29 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     ...
     ``` 
 
+* `UseSettings(...)` is used to set custom [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet).
+
+    > **WARNING**    
+    >
+    > This API **isn't** available yet. It is expected to be included in the nearest release.
+
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseSettings(() => new FabricTransportRemotingListenerSettings()));
+        })
+    
+    ...
+    ``` 
+
+    It is important to note that some of the properties of `FabricTransportRemotingListenerSettings` are implicitly overridden by other methods of **remoting listener** builder. 
+    Method | Overrides
+    --- | --- 
+    UseEndpoint | EndpointResourceName
+
 * `UseImplementation<TImplementation>(...)` is used to set the remoting actions implementation. 
 
     The implementation consists from the _implementation interface_ and _implementation class_.
@@ -149,13 +172,16 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     .DefineRemotingListener(
         listenerBuilder => 
         {
+            /*
+                When implementation is specified as 'type' then all its dependencies (i.e. constructor arguments) 
+                are resolved using **Listener Level** dependency injection container.
+            */
             listenerBuilder.UseImplementation<ApiServiceImpl>(); // <-- as 'type'
             listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl()); // <-- as 'factory function'
         })
     
     ...
     ``` 
-    > When implementation is specified as 'type' then all its dependencies (i.e. constructor arguments) are resolved using **Listener Level** dependency injection container.
 
 * `UseSerializer<TSerializer>(...)` is used to set custom [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet) serializer. The serializer can be specified either as 'type' or as 'factory function'.
     ``` csharp
@@ -164,10 +190,13 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     .DefineRemotingListener(
         listenerBuilder => 
         {
+            /*
+                When serializer is specified as 'type' then all its dependencies (i.e. constructor arguments) 
+                are resolved using **Listener Level** dependency injection container.
+            */
             listenerBuilder.UseSerializer<TSerializer>(); // <-- as 'type'
             listenerBuilder.UseSerializer<TSerializer>(() => new SerializerImpl()); // <-- as 'factory function'
         })
     
     ...
-    ``` 
-    > When serializer is specified as 'type' then all its dependencies (i.e. constructor arguments) are resolved using **Listener Level** dependency injection container.
+    ```
