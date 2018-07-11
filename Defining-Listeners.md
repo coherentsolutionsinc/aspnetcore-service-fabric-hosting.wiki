@@ -139,10 +139,13 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     --- | --- 
     UseEndpoint | EndpointResourceName
 
-* `UseImplementation<TImplementation>(...)` is used to set the remoting actions implementation. 
+* `UseImplementation<TImplementation>(...)` is used to set the remoting actions implementation. The implementation can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
+
+    > **WARNING**    
+    >
+    > This API overload "_factory function with dependency injection_" **isn't** available yet. It is expected to be included in the nearest release.
 
     The implementation consists from the _implementation interface_ and _implementation class_.
-
 
     The _implementation interface_ is always inherited from [IService](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.iservice?view=azure-dotnet).
 
@@ -179,12 +182,18 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
             */
             listenerBuilder.UseImplementation<ApiServiceImpl>(); // <-- as 'type'
             listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl()); // <-- as 'factory function'
+            listenerBuilder.UseImplementation<ApiServiceImpl>(provider => new ApiServiceImpl()); // <-- as 'factory function with dependency injection'
         })
     
     ...
     ``` 
 
-* `UseSerializer<TSerializer>(...)` is used to set custom [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet) serializer. The serializer can be specified either as 'type' or as 'factory function'.
+* `UseSerializer<TSerializer>(...)` is used to set custom [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet) serializer. The serializer can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
+
+    > **WARNING**    
+    >
+    > This API overload "_factory function with dependency injection_" **isn't** available yet. It is expected to be included in the nearest release.
+
     ``` csharp
     ...
 
@@ -197,6 +206,35 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
             */
             listenerBuilder.UseSerializer<TSerializer>(); // <-- as 'type'
             listenerBuilder.UseSerializer<TSerializer>(() => new SerializerImpl()); // <-- as 'factory function'
+            listenerBuilder.UseSerializer<TSerializer>(provider => new SerializerImpl()); // <-- as 'factory function with dependency injection'
+        })
+    
+    ...
+    ```
+
+    
+* `UseHandler<THandler>(...)` is used to set custom [IServiceRemotingMessageHandler](ttps://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) message handler. The message handler can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
+
+    > **WARNING**    
+    >
+    > This API **isn't** available yet. It is expected to be included in the nearest release.
+
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            /*
+                When handler is specified as 'type' then all its dependencies (i.e. constructor arguments) 
+                are resolved using **Listener Level** dependency injection container.
+
+                The implementation is registered in the container for all interfaces inherited
+                from 'IService' interface including 'IService' interface.
+            */
+            listenerBuilder.UseHandler<THandler>(); // <-- as 'type'
+            listenerBuilder.UseHandler<THandler>(() => new HandlerImpl()); // <-- as 'factory function'
+            listenerBuilder.UseHandler<THandler>(provider => new HandlerImpl()); // <-- as 'factory function with dependency injection'
         })
     
     ...
