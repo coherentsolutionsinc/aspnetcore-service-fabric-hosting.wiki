@@ -195,6 +195,8 @@ services.AddTransient<ITransientService, TransientService>();
 services.AddSingleton(singleton);
 ```
 
+> **Developer's comment**
+> 
 > It is important to know that **scoped** and **transient** services are re-registered in the lower dependency injection containers and are resolved using lower level containers while all **singletons** are resolved in advance using owned dependency injection container.
 
 ## Using Dependency Injection
@@ -278,6 +280,8 @@ In **CoherentSolutions.Extensions.Hosting.ServiceFabric** services can be regist
                     })
                 .Build();
             ```
+        > **Developer's comment**
+        > 
         > This methods are absolutely the same as default services registration flow in **aspnetcore** application.
     * **remoting** listener:
         ``` csharp
@@ -317,6 +321,8 @@ In **CoherentSolutions.Extensions.Hosting.ServiceFabric** services are consumed 
 
     In this example `ServiceContext` and `IService` will be resolved through **Delegate Level** dependency injection container.
     
+    > **Developer's comment**
+    >    
     > Because `.UseDelegate` allows to specify asynchronous delegate aka `Func<..., Task>` then it might require the cancellation token to track. In that case delegate can specify `CancellationToken` as a parameter and it will be resolved to the instance of caller's cancellation token.
 * **listener**
     * **aspnetcore**
