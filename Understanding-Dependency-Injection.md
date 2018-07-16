@@ -232,7 +232,7 @@ In **CoherentSolutions.Extensions.Hosting.ServiceFabric** services can be regist
         .Build();
     ```
 
-* **Delegate Level**
+* **Delegate Level** <a name="delegate-level"></a>
     ``` csharp
     new HostBuilder()
         .DefineStatefulServiceHost(
@@ -253,7 +253,7 @@ In **CoherentSolutions.Extensions.Hosting.ServiceFabric** services can be regist
         .Build();
     ```
 
-* **Listener Level**
+* **Listener Level** <a name="listener-level"></a>
     * **aspnetcore** listener:
         * Startup.ConfigureServices(...)
         * IWebHostBuilder.ConfigureServices(...)
@@ -303,46 +303,3 @@ In **CoherentSolutions.Extensions.Hosting.ServiceFabric** services can be regist
                 })
             .Build();
         ```
-
-### Services Consumption
-
-In **CoherentSolutions.Extensions.Hosting.ServiceFabric** services are consumed by the _leaf building blocks_ i.e. **delegate** and **listener**.
-
-* **delegate**
-    The output of **delegate** is the `Action` or `Func` with certain arguments. The dependency injection mechanism works here to fill delegate's arguments.
-
-    ``` csharp
-    ...
-
-    delegateBuilder.UseDelegate((ServiceContext context, IService service) => { ... })
-   
-    ...
-    ```
-
-    In this example `ServiceContext` and `IService` will be resolved through **Delegate Level** dependency injection container.
-    
-    > **Developer's comment**
-    >    
-    > Because `.UseDelegate` allows to specify asynchronous delegate aka `Func<..., Task>` then it might require the cancellation token to track. In that case delegate can specify `CancellationToken` as a parameter and it will be resolved to the instance of caller's cancellation token.
-* **listener**
-    * **aspnetcore**
-        The output of **aspnetcore listener** is a configured `IWebHost` that is responsible for managing incoming requests. Because of this all dependency injection mechanics is managed by `IWebHost` that is why all registrations made on all levels are accessible in all `IWebHost` areas.
-    * **remoting**
-        The output of **remoting listener** is an instance of implementation. The dependency injection mechanism work here to fill constructor arguments of implementation.
-
-        ``` csharp
-        ...
-
-        public class ClassImpl : IClass
-        {
-            public ClassImpl(ServiceContext context, IService service) { ... }
-        }
-        
-        ...
-
-        listenerBuilder.UseImplementation<ClassImpl>();
-
-        ...
-        ```
-
-        In this example `ServiceContext` and `IService` will be resolved through **Listener Level** dependency injection container.

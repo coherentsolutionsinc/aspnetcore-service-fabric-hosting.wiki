@@ -176,10 +176,6 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     .DefineRemotingListener(
         listenerBuilder => 
         {
-            /*
-                When implementation is specified as 'type' then all its dependencies (i.e. constructor arguments) 
-                are resolved using **Listener Level** dependency injection container.
-            */
             listenerBuilder.UseImplementation<ApiServiceImpl>(); // <-- as 'type'
             listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl()); // <-- as 'factory function'
             listenerBuilder.UseImplementation<ApiServiceImpl>(provider => new ApiServiceImpl()); // <-- as 'factory function with dependency injection'
@@ -188,7 +184,26 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     ...
     ``` 
 
-* `UseSerializer<TSerializer>(...)` is used to set custom [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet) serializer. The serializer can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
+    When implementation is specified as a type dependency injection is used to fullfil class constructor arguments.
+
+    ``` csharp
+    ...
+
+    public class ApiServiceImpl : IApiService
+    {
+        public ApiServiceImpl(ServiceContext context, ICustomService service) { ... }
+    }
+    
+    ...
+
+    listenerBuilder.UseImplementation<ApiServiceImpl>();
+
+    ...
+    ```
+
+    In this example `ServiceContext` and `ICustomService` will be resolved through [Listener Level](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#listener-level) dependency injection container.
+
+* `UseSerializationProvider<TSerializationProvider>(...)` is used to set custom [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet) serialization provider. The serialization provider can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
 
     > **WARNING**    
     >
@@ -200,20 +215,35 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     .DefineRemotingListener(
         listenerBuilder => 
         {
-            /*
-                When serializer is specified as 'type' then all its dependencies (i.e. constructor arguments) 
-                are resolved using **Listener Level** dependency injection container.
-            */
-            listenerBuilder.UseSerializer<TSerializer>(); // <-- as 'type'
-            listenerBuilder.UseSerializer<TSerializer>(() => new SerializerImpl()); // <-- as 'factory function'
-            listenerBuilder.UseSerializer<TSerializer>(provider => new SerializerImpl()); // <-- as 'factory function with dependency injection'
+            listenerBuilder.UseSerializationProvider<TSerializationProvider>(); // <-- as 'type'
+            listenerBuilder.UseSerializationProvider<TSerializationProvider>(() => new SerializationProviderImpl()); // <-- as 'factory function'
+            listenerBuilder.UseSerializationProvider<TSerializationProvider>(provider => new SerializationProviderImpl()); // <-- as 'factory function with dependency injection'
         })
     
     ...
     ```
 
+    When serialization provider is specified as a type dependency injection is used to fullfil class constructor arguments.
+
+    ``` csharp
+    ...
+
+    public class SerializationProviderImpl : IServiceRemotingMessageSerializationProvider
+    {
+        public SerializationProviderImpl(ServiceContext context, ICustomService service) { ... }
+    }
     
-* `UseHandler<THandler>(...)` is used to set custom [IServiceRemotingMessageHandler](ttps://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) message handler. The message handler can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
+    ...
+
+    listenerBuilder.UseImplementation<SerializationProviderImpl>();
+
+    ...
+    ```
+
+    In this example `ServiceContext` and `ICustomService` will be resolved through [Listener Level](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#listener-level) dependency injection container.
+
+    
+* `UseHandler<THandler>(...)` is used to set custom [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) message handler. The message handler can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
 
     > **WARNING**    
     >
@@ -225,13 +255,6 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     .DefineRemotingListener(
         listenerBuilder => 
         {
-            /*
-                When handler is specified as 'type' then all its dependencies (i.e. constructor arguments) 
-                are resolved using **Listener Level** dependency injection container.
-
-                The implementation is registered in the container for all interfaces inherited
-                from 'IService' interface including 'IService' interface.
-            */
             listenerBuilder.UseHandler<THandler>(); // <-- as 'type'
             listenerBuilder.UseHandler<THandler>(() => new HandlerImpl()); // <-- as 'factory function'
             listenerBuilder.UseHandler<THandler>(provider => new HandlerImpl()); // <-- as 'factory function with dependency injection'
@@ -239,3 +262,29 @@ The `listenerBuilder` is implements various methods for setting up Remoting V2 c
     
     ...
     ```
+
+    When message handler is specified as a type dependency injection is used to fullfil class constructor arguments. Because usually message handler implementation requires remoting interface implementation several special injections are available when resolving message handler: injection via [IService](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.iservice?view=azure-dotnet) and by implementation class.
+
+    ``` csharp
+    ...
+
+    public class MessageHandlerImpl : IServiceRemotingMessageSerializationProvider
+    {
+        public MessageHandlerImpl(
+            ServiceContext context, 
+            ICustomService service, 
+            IService remotingImplementationByIService,
+            ApiServiceImpl remotingImplementationByClass) 
+        { 
+            ... 
+        }
+    }
+    
+    ...
+
+    listenerBuilder.UseImplementation<MessageHandlerImpl>();
+
+    ...
+    ```
+
+    In this example `ServiceContext`, `ICustomService` and `IService` will be resolved through [Listener Level](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#listener-level) dependency injection container. It is worth mentioning that `remotingImplementationByIService` and `remotingImplementationByClass` are the same class instance.
