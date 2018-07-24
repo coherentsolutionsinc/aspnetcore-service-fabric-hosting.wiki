@@ -1,3 +1,78 @@
+## Version 1.1 (upcoming)
+
+### Breaking Changes
+
+* Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializationProvider<TSerializationProvider>(...)`
+* When overriding communication listener on **remoting listener** by `UseCommunicationListener(...)` the property `ServiceHostRemotingCommunicationListenerComponents.MessageDispatcher` was renamed to `ServiceHostRemotingCommunicationListenerComponents.MessageHandler` and its type changed from [ServiceRemotingMessageDispatcher](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.serviceremotingmessagedispatcher?view=azure-dotnet) to [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet).
+
+Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializationProvider<TSerializationProvider>(...)`
+
+### New
+
+* Added additional overload for customization of remoting implementation and remoting serializer with support manual dependency injection when defining **remoting listener**.
+
+    _Remoting Implementation_
+
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseImplementation<ApiServiceImpl>(provider => new ApiServiceImpl());
+        })
+    
+    ...
+    ```
+
+    _Remoting Serializer_
+
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseSerializer<TSerializer>(provider => new SerializerImpl());
+        })
+    
+    ...
+    ```
+
+    More details is available on [wiki][8].
+
+* Support for customization of [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) when defining **remoting listener**. 
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseHandler<THandler>(); 
+            listenerBuilder.UseHandler<THandler>(() => new HandlerImpl()); 
+            listenerBuilder.UseHandler<THandler>(provider => new HandlerImpl()); 
+        })
+    
+    ...
+    ``` 
+
+    More details is available on [wiki][8].
+
+* Support for customization of [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet) when defining **remoting listener**.
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseSettings(() => new FabricTransportRemotingListenerSettings()));
+        })
+    
+    ...
+    ``` 
+
+    More details is available on [wiki][8].
+
 ## Version 1.0
 
 ### Announcements
@@ -65,3 +140,4 @@
 [5]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/30
 [6]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates
 [7]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-multiple-services
+[8]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#defining-a-remoting-listener
