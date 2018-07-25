@@ -9,7 +9,7 @@ Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializa
 
 ### New
 
-* Added additional overload for customization of remoting implementation and remoting serializer with support manual dependency injection when defining **remoting listener**.
+* Added additional overloads for customization of remoting implementation and remoting serializer with support manual dependency injection when defining **remoting listener**.
 
     _Remoting Implementation_
 
@@ -40,6 +40,20 @@ Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializa
     ```
 
     More details is available on [wiki][8].
+
+* Added configuration support for [WebListenerCommunicationListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.aspnetcore.weblistenercommunicationlistener?view=azure-dotnet) including overload to customize [WebListenerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.weblistener.weblisteneroptions?view=aspnetcore-1.1) when configuring **aspnetcore listener**.
+    ``` csharp
+    ...
+
+    .DefineAspNetCoreListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseWebListener(); 
+            listenerBuilder.UseWebListener(options => { /* configure options */ });
+        })
+    
+    ...
+    ``` 
 
 * Support for customization of [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) when defining **remoting listener**. 
     ``` csharp
@@ -72,6 +86,19 @@ Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializa
     ``` 
 
     More details is available on [wiki][8].
+
+* Support for customization of [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-1.1) when configuring **aspnetcore listener** to use Kestrel.
+    ``` csharp
+    ...
+
+    .DefineAspNetCoreListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseKestrel(options => { /* configure options */ }); 
+        })
+    
+    ...
+    ``` 
 
 ## Version 1.0
 
