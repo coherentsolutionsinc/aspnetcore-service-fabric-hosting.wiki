@@ -197,7 +197,7 @@ services.AddSingleton(singleton);
 
 > **Developer's comment**
 > 
-> It is important to know that **scoped** and **transient** services are re-registered in the lower dependency injection containers and are resolved using lower level containers while all **singletons** are resolved in advance using owned dependency injection container.
+> It is important to know that **scoped** and **transient** services are re-registered in the lower dependency injection containers and are resolved using lower level containers while all **singletons** are configured to be resolved using upper level dependency injection container.
 
 ## Using Dependency Injection
 

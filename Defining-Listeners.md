@@ -59,7 +59,12 @@ The `listenerBuilder` is implements various methods for setting up a `IWebHost` 
     ...
     ``` 
 
-* `UseKestrel()` is used to set type of `ICommunicationListener` to [KestrelCommunicationListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.aspnetcore.kestrelcommunicationlistener?view=azure-dotnet).
+* `UseKestrel()` is used to set type of `ICommunicationListener` to [KestrelCommunicationListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.aspnetcore.kestrelcommunicationlistener?view=azure-dotnet). The method accepts configuration delegate to customize [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0) used to initialize listener.
+
+    > **WARNING**    
+    >
+    > This API overload "_with options_" **isn't** available yet. It is expected to be included in the nearest release.
+
     ``` csharp
     ...
 
@@ -67,6 +72,26 @@ The `listenerBuilder` is implements various methods for setting up a `IWebHost` 
         listenerBuilder => 
         {
             listenerBuilder.UseKestrel();
+            listenerBuilder.UseKestrel(options => { ... }) // <-- 'with options';
+        })
+
+    ...
+    ```
+
+* `UseHttpSys()` is used to set type of `ICommunicationListener` to [HttpSysCommunicationListener](https://github.com/Microsoft/service-fabric-aspnetcore/blob/develop/src/Microsoft.ServiceFabric.AspNetCore.HttpSys/HttpSysCommunicationListener.cs). The method accepts configuration delegate to customize [HttpSysOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.httpsys.httpsysoptions?view=aspnetcore-2.1) used to initialize listener.
+
+    > **WARNING**    
+    >
+    > This API **isn't** available yet. It is expected to be included in the nearest release.
+
+    ``` csharp
+    ...
+
+    .DefineAspNetCoreListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseHttpSys();
+            listenerBuilder.UseHttpSys(options => { ... }) // <-- 'with options';
         })
 
     ...
@@ -84,6 +109,13 @@ The `listenerBuilder` is implements various methods for setting up a `IWebHost` 
 
     ...
     ```
+    
+    It is important to note that some of `IWebHostBuilder` configuration is implicitly overridden by other methods of **aspnetcore listener** builder. 
+
+    Method | Description
+    --- | --- 
+    UseUrls | Is automatically overriden by the information read from the `ServiceManifest.xml` endpoint information.
+    UseServiceFabricIntegration | Is overriden by calls to **aspnetcore listener**'s methods: `UseUniqueServiceUrlIntegration()` and `UseReverseProxyIntegration()`.
 
 ## Defining a **remoting listener**
 

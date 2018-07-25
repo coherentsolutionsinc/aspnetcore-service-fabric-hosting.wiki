@@ -3,9 +3,35 @@
 ### Breaking Changes
 
 * Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializationProvider<TSerializationProvider>(...)`
+* Signature of `UseCommunicationListener(...)` for **aspnetcore listener** has changed:
+
+    From:
+
+    ``` csharp
+
+    public static TCaller UseCommunicationListener<TCaller>(
+        this TCaller @this,
+        ServiceHostAspNetCoreCommunicationListenerFactory factoryFunc);
+        where TCaller : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
+
+    ```
+
+    To:
+
+    ``` csharp
+
+    public static TCaller UseCommunicationListener<TCaller>(
+        this TCaller @this,
+        ServiceHostAspNetCoreCommunicationListenerFactory factoryFunc,
+        Action<IWebHostBuilder> configAction);
+        where TCaller : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
+
+    ```
+
+    The `configAction` is called after all configuration action registered via `ConfigureWebHost(...)` method are executed. It is used to configure everything that should be in sync with implementation of `ICommunicationListener`.
+
 * When overriding communication listener on **remoting listener** by `UseCommunicationListener(...)` the property `ServiceHostRemotingCommunicationListenerComponents.MessageDispatcher` was renamed to `ServiceHostRemotingCommunicationListenerComponents.MessageHandler` and its type changed from [ServiceRemotingMessageDispatcher](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.serviceremotingmessagedispatcher?view=azure-dotnet) to [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet).
 
-Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializationProvider<TSerializationProvider>(...)`
 
 ### New
 
@@ -50,7 +76,7 @@ Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializa
         listenerBuilder => 
         {
             listenerBuilder.UseHttpSys(); 
-            listenerBuilder.UseHttpSys(options => { /* configure options */ });
+            listenerBuilder.UseHttpSys(options => { ... });
         })
     
     ...
@@ -88,18 +114,20 @@ Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializa
 
     More details is available on [wiki][8].
 
-* Support for customization of [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-1.1) when configuring **aspnetcore listener** to use Kestrel.
+* Support for customization of [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0) when configuring **aspnetcore listener** to use Kestrel.
     ``` csharp
     ...
 
     .DefineAspNetCoreListener(
         listenerBuilder => 
         {
-            listenerBuilder.UseKestrel(options => { /* configure options */ }); 
+            listenerBuilder.UseKestrel(options => { ... }); 
         })
     
     ...
     ``` 
+
+* Significately improved mechanics of [Hierarchy Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#hierarchical-dependency-injection). Now all open-generic singletones registered as `interface` are proxied from the upper level and would resolve to the same instance on all lower levels.
 
 ## Version 1.0
 
