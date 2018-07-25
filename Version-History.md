@@ -40,16 +40,17 @@ Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializa
     ```
 
     More details is available on [wiki][8].
+    ``` 
 
-* Added configuration support for [WebListenerCommunicationListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.aspnetcore.weblistenercommunicationlistener?view=azure-dotnet) including overload to customize [WebListenerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.weblistener.weblisteneroptions?view=aspnetcore-1.1) when configuring **aspnetcore listener**.
+* Added configuration support for [HttpSysCommunicationListener](https://github.com/Microsoft/service-fabric-aspnetcore/blob/develop/src/Microsoft.ServiceFabric.AspNetCore.HttpSys/HttpSysCommunicationListener.cs) including overload to customize [HttpSysOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.httpsys.httpsysoptions?view=aspnetcore-2.1) when configuring **aspnetcore listener**.
     ``` csharp
     ...
 
     .DefineAspNetCoreListener(
         listenerBuilder => 
         {
-            listenerBuilder.UseWebListener(); 
-            listenerBuilder.UseWebListener(options => { /* configure options */ });
+            listenerBuilder.UseHttpSys(); 
+            listenerBuilder.UseHttpSys(options => { /* configure options */ });
         })
     
     ...
