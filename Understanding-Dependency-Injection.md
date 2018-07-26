@@ -166,11 +166,9 @@ services.AddSingleton(singleton);
 
 ... i.e. all services registered on **Root Level** were re-registered on lower level containers.
 
-The same is applied to all lower level dependency injection containers i.e. all services registered on **Service Level** aka `Point 1:` will be automatically re-registered on lower level containers.
-
 > **Developer's comment**
 > 
-> The following services **aren't** re-registered on lower level dependency injection containers: `IHostedService`.
+> It is important to know that **scoped** and **transient** services are re-registered in the lower dependency injection containers and are resolved using lower level containers while all **singletons** are configured to be resolved using upper level dependency injection container.
 
 What would happen if we would register `ISingletonService` as singleton type?
 
@@ -195,9 +193,35 @@ services.AddTransient<ITransientService, TransientService>();
 services.AddSingleton(singleton);
 ```
 
-> **Developer's comment**
-> 
-> It is important to know that **scoped** and **transient** services are re-registered in the lower dependency injection containers and are resolved using lower level containers while all **singletons** are configured to be resolved using upper level dependency injection container.
+There are two reasons for dependency to be ignored and not promoted to lower level dependency injection container:
+
+1. If lower level dependency injection container already has same registration:
+
+   ``` csharp
+
+    new HostBuilder()
+        .ConfigureServices( 
+            services =>
+            {
+                services.AddTransient<ITransientService, RootTransientService>();
+            })
+        .DefineStatefulServiceHost(
+            serviceBuilder =>
+            {
+                serviceBuilder
+                    .ConfigureDependencies(
+                        dependencies =>
+                        {
+                            // All lower level containers would have 
+                            // LocalTransientService one instead of RootTransientService
+                            services.AddTransient<ITransientService, LocalTransientService>();
+                        });
+                })
+        .Build();
+
+   ```
+2. If registration is one of the system types:
+    * `IHostedService`
 
 ## Using Dependency Injection
 
