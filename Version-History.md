@@ -1,4 +1,10 @@
-## Version 1.1 (upcoming)
+## Version 1.1
+
+### Announcements
+
+* This version requires [Microsoft.ServiceFabric.AspNetCore.HttpSys](https://www.nuget.org/packages/Microsoft.ServiceFabric.AspNetCore.HttpSys). This is required in order to avoid conflict on [Microsoft.ServiceFabric.AspNetCore.Abstractions](https://www.nuget.org/packages/Microsoft.ServiceFabric.AspNetCore.Abstractions/) dependency. This is a subject to change in the next release i.e. there would be separate packages for using Kestrel and HttpSys servers. 
+
+    Please refer to this [issue](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/55) for details.
 
 ### Breaking Changes
 
