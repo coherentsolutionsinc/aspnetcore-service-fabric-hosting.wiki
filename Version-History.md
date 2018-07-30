@@ -9,6 +9,7 @@
 ### Breaking Changes
 
 * Renamed **remoting listener** `UseSerializer<TSerializer>(...)` to `UseSerializationProvider<TSerializationProvider>(...)`
+* Renamed **remoting listener** `ServiceHostRemotingCommunicationListenerComponents.MessageDispatcher` to `ServiceHostRemotingCommunicationListenerComponents.MessageHandler` and its type changed from [ServiceRemotingMessageDispatcher](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.serviceremotingmessagedispatcher?view=azure-dotnet) to [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet).
 * Signature of `UseCommunicationListener(...)` for **aspnetcore listener** has changed:
 
     From:
@@ -36,45 +37,40 @@
 
     The `configAction` is called after all configuration action registered via `ConfigureWebHost(...)` method are executed. It is used to configure everything that should be in sync with implementation of `ICommunicationListener`.
 
-* When overriding communication listener on **remoting listener** by `UseCommunicationListener(...)` the property `ServiceHostRemotingCommunicationListenerComponents.MessageDispatcher` was renamed to `ServiceHostRemotingCommunicationListenerComponents.MessageHandler` and its type changed from [ServiceRemotingMessageDispatcher](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.serviceremotingmessagedispatcher?view=azure-dotnet) to [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet).
-
-
 ### New
 
-* Added additional overloads for customization of remoting implementation and remoting serializer with support manual dependency injection when defining **remoting listener**.
-
-    _Remoting Implementation_
+* Improved support of [Hierarchy Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#hierarchical-dependency-injection). Now all open-generic singletons registered as `interface` are resolved into the same instance on all lower levels.
 
     ``` csharp
-    ...
-
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseImplementation<ApiServiceImpl>(provider => new ApiServiceImpl());
-        })
-    
-    ...
+    new HostBuilder()
+        .ConfigureServices(
+            services =>
+            {
+                // All requests to IOpenGeneric<T> with the same T
+                // would result into same instance in both 
+                // FirstEndpoint and SecondEndpoint.
+                services.AddSingleton<IOpenGeneric<>, OpenGeneric<>>();
+            })
+        .DefineStatefulService(
+            serviceHostBuilder =>
+            {
+                serviceHostBuilder
+                    .DefineAspNetCoreListener(
+                        listenerBuilder =>
+                        {
+                            listenerBuilder.UseEndpoint("FirstEndpoint");
+                        })
+                    .DefineAspNetCoreListener(
+                        listenerBuilder =>
+                        {
+                            listenerBuilder.UseEndpoint("SecondEndpoint");
+                        });
+            })
+        .Build()
+        .Run();
     ```
 
-    _Remoting Serializer_
-
-    ``` csharp
-    ...
-
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseSerializer<TSerializer>(provider => new SerializerImpl());
-        })
-    
-    ...
-    ```
-
-    More details is available on [wiki][8].
-    ``` 
-
-* Added configuration support for [HttpSysCommunicationListener](https://github.com/Microsoft/service-fabric-aspnetcore/blob/develop/src/Microsoft.ServiceFabric.AspNetCore.HttpSys/HttpSysCommunicationListener.cs) including overload to customize [HttpSysOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.httpsys.httpsysoptions?view=aspnetcore-2.1) when configuring **aspnetcore listener**.
+* Support for [HttpSysCommunicationListener](https://github.com/Microsoft/service-fabric-aspnetcore/blob/develop/src/Microsoft.ServiceFabric.AspNetCore.HttpSys/HttpSysCommunicationListener.cs).
     ``` csharp
     ...
 
@@ -82,7 +78,6 @@
         listenerBuilder => 
         {
             listenerBuilder.UseHttpSys(); 
-            listenerBuilder.UseHttpSys(options => { ... });
         })
     
     ...
@@ -96,16 +91,90 @@
         listenerBuilder => 
         {
             listenerBuilder.UseHandler<THandler>(); 
-            listenerBuilder.UseHandler<THandler>(() => new HandlerImpl()); 
-            listenerBuilder.UseHandler<THandler>(provider => new HandlerImpl()); 
         })
     
     ...
     ``` 
 
-    More details is available on [wiki][8].
+* Support for manual dependency injection in customizations when defining **remoting listener**.
 
-* Support for customization of [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet) when defining **remoting listener**.
+    _Remoting Implementation_
+
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseImplementation<ApiServiceImpl>(
+                provider => new ApiServiceImpl());
+        })
+    
+    ...
+    ```
+
+    _Remoting Serializer_
+
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseSerializer<TSerializer>(
+                provider => new SerializerImpl());
+        })
+    
+    ...
+    ```
+
+    _Remoting Handler
+
+    ``` csharp
+    ...
+
+    .DefineRemotingListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseHandler<THandler>(
+                provider => new HandlerImpl()); 
+        })
+    
+    ...
+    ``` 
+
+* Support for server options and transport settings configuration when configuring **aspnetcore** or **remoting** listeners.
+
+    Configure [HttpSysOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.httpsys.httpsysoptions?view=aspnetcore-2.1) when using HttpSys.
+
+    ``` csharp
+    ...
+
+    .DefineAspNetCoreListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseHttpSys(options => { ... });
+        })
+    
+    ...
+    ``` 
+
+    Configure [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0) when using Kestrel.
+
+    ``` csharp
+    ...
+
+    .DefineAspNetCoreListener(
+        listenerBuilder => 
+        {
+            listenerBuilder.UseKestrel(options => { ... }); 
+        })
+    
+    ...
+    ```
+
+    Configure [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet) when using remoting.
+
     ``` csharp
     ...
 
@@ -117,23 +186,6 @@
     
     ...
     ``` 
-
-    More details is available on [wiki][8].
-
-* Support for customization of [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0) when configuring **aspnetcore listener** to use Kestrel.
-    ``` csharp
-    ...
-
-    .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseKestrel(options => { ... }); 
-        })
-    
-    ...
-    ``` 
-
-* Significately improved mechanics of [Hierarchy Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#hierarchical-dependency-injection). Now all open-generic singletones registered as `interface` are proxied from the upper level and would resolve to the same instance on all lower levels.
 
 ## Version 1.0
 

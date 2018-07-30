@@ -154,6 +154,8 @@ Here is how it works.
 
 At `Point 1:` we configure services using native `HostBuilder` method. 
 
+> **Developer's comment**
+> 
 > These services will be used to create **Root Level** dependency injection container. This dependency injection container is accessible through `IHost.Services`. 
 
 Then at points `Point 1:`, `Point 2:`, `Point 3:` and `Point 4:` there would be separate dependency injection containers configures as:
