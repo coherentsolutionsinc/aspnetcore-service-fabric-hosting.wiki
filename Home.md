@@ -12,18 +12,18 @@ Here you can find technical information, tutorials and sample applications.
 
 > All _builders_ has common structure and share the naming and coding conventions. More information can be found [here][2].
 
-Building blocks documentation:
+### Building blocks documentation:
 
 * [Defining Services][3] - this document describes how to use **service** building block to configure entry point one or more **reliable services**.
 * [Defining Delegates][4] - this document describes how to use **delegate** building block to configure background job execution on services `RunAsync(...)`.
 * [Defining Listeners][5] - this document describes how to use **listener** building block to configure both **aspnetcore** and **remoting** listeners.
 
-Infrastructure support:
+### Infrastructure support:
 
 * [Understanding Logging][6] - this document describes how build-in logging capabilities work and how they can be configured and customized.
 * [Understanding Dependency Injection][7] - this document describes how build-in dependency injection capabilities work and how the can be configured and customized.
 
-Samples:
+### Samples:
 
 * [Defining Service][8] - this sample demonstrates how to configure simple service.
 * [Defining Multiple Service][9] - this sample demonstrates how to configure multiple services at once.
