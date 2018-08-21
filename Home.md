@@ -6,15 +6,15 @@ Here you can find technical information, tutorials and sample applications.
 
 ## Understanding the Project
 
-**CoherentSolutions.Extensions.Hosting.ServiceFabric** _(Project)_ is a self-container solution designed as an extension to already existing [HostBuilder][1]. 
+**CoherentSolutions.Extensions.Hosting.ServiceFabric** _(Project)_ is a solution designed as an extension to already existing [HostBuilder][1]. 
 
-**Project** provides a rich configuration support for configuring **Reliable Services**. The configuration is based on _building blocks_: **service**, **delegate** and **listener** each of them is configured using specialized _builders_.
+**Project** provides a rich configuration support for configuring **Reliable Services**. The configuration is based on three _building blocks_ - **service**, **delegate** and **listener**. Each of these blocks is configured using _builders_.
 
-> All _builders_ has common structure and share the naming and coding conventions. More information can be found [here][2].
+> All _builders_ has common structure and share naming and coding conventions. More information about conventions can be found [here][2].
 
 ### Building blocks documentation:
 
-* [Defining Services][3] - this document describes how to use **service** building block to configure entry point one or more **reliable services**.
+* [Defining Services][3] - this document describes how to use **service** building block to configure **reliable services**.
 * [Defining Delegates][4] - this document describes how to use **delegate** building block to configure background job execution on services `RunAsync(...)`.
 * [Defining Listeners][5] - this document describes how to use **listener** building block to configure both **aspnetcore** and **remoting** listeners.
 
