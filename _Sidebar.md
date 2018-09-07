@@ -16,4 +16,4 @@
   * [**Defining Service**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-service)
   * [**Defining Multiple Services**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/defining-multiple-services)
   * [**Hierarchical Services Registration**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/hierarchical-services-registration)
-  * [Service Lifecycle Events](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/service-lifecycle-events)
+  * [**Service Lifecycle Events**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/service-lifecycle-events)
