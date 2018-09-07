@@ -1,11 +1,8 @@
-## Contents
+Listener (or **listener** building block) represents a configuration of Service Fabric service endpoint. How this endpoint is defined and configured depends on the way how this request are to be handled. Currently there are two types of listeners: **AspNetCoreListener** and **RemotingListener**
 
-* [Defining **aspnetcore listener**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#defining-aspnetcore-listener)
-* [Defining **remoting listener**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#defining-a-remoting-listener)
+# AspNetCoreListener
 
-## Defining **aspnetcore listener**
-
-**aspnetcore listener** building block represents a configuration of `IWebHost` with additions required to integrate with Service Fabric. It is defined using `DefineAspNetCoreListener(...)` method that accepts a delegate used to setup **aspnetcore listener** using `listenerBuilder`.
+AspNetCoreListener (or **aspnetcore listener** building block) represents a `IWebHost` configured to be exposed as Service Fabric service endpoint. The AspNetCoreListener is defined using `DefineAspNetCoreListener(...)` method. This method accepts configuration action where all AspNetCoreListener configuration is done.
 
 ``` csharp
 new HostBuilder()
@@ -18,98 +15,163 @@ new HostBuilder()
     .Run()
 ```
 
-The `listenerBuilder` is implements various methods for setting up a `IWebHost` execution inside of Service Fabric. 
+AspNetCoreListener configuration is done using `listenerBuilder`. This builder configures integration of `IWebHost` into Service Fabric.
 
-* `UseEndpoint(...)` is used to set the name of endpoint resource defined in the `ServiceManifest.xml`. Setting the endpoint automatically instructs infrastructure to use the configuration from the endpoint resource and set the Service Fabric listener's name to the name of endpoint resource.
-    ``` csharp
-    ...
+## UseEndpoint(...)
 
-    .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseEndpoint("ServiceEndpoint");
-        })
-    
-    ...
-    ``` 
+Sets the endpoint resource represented by AspNetCoreListener (default: **none**). The name of endpoint resource can be found in `ServiceManifest.xml`.
 
-* `UseUniqueServiceUrlIntegration()` is used to set Service Fabric integration options to use [Unique Url][1] strategy. This setting correlate with `UseReverseProxyIntegration()` so only one of them is used.
-    ``` csharp
-    ...
+**ServiceManifest.xml**
 
-    .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseUniqueServiceUrlIntegration();
-        })
-    
-    ...
-    ```
+``` xml
+<ServiceManifest Name="ServicePkg" Version="1.0.0">
+    <Resources>
+        <Endpoints>
+            <Endpoint Name="ServiceEndpoint" ... />
+        </Endpoints>
+    </Resources>
+</ServiceManifest>
+```
 
-* `UseReverseProxyIntegration()` is used to set Service Fabric integration options to use [Reverse Proxy][1] strategy. This setting correlate with `UseUniqueServiceUrlIntegration()` so only one of them is used.
-    ``` csharp
-    ...
+**Program.cs**
 
-    .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseReverseProxyIntegration();
-        })
-    
-    ...
-    ``` 
+``` csharp
+// Example: Set AspNetCoreListener endpoint to the endpoint resource from ServiceManifest.xml.
+//
+// **WARNING**: Setting the AspNetCoreListener endpoint also automatically instructs infrastructure 
+//              to consume configuration of the endpoint resource from ServiceManifest.xml 
+//              and set the name of the ICommunicationListener to the name of the endpoint resource.
 
-* `UseKestrel()` is used to set type of `ICommunicationListener` to [KestrelCommunicationListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.aspnetcore.kestrelcommunicationlistener?view=azure-dotnet). The method accepts configuration delegate to customize [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0) used to initialize listener.
-    ``` csharp
-    ...
+...
 
-    .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseKestrel();
-            listenerBuilder.UseKestrel(options => { ... }) // <-- 'with options';
-        })
+.DefineAspNetCoreListener(
+    listenerBuilder => 
+    {
+        listenerBuilder.UseEndpoint("ServiceEndpoint");
+    })
 
-    ...
-    ```
+...
+```
 
-* `UseHttpSys()` is used to set type of `ICommunicationListener` to [HttpSysCommunicationListener](https://github.com/Microsoft/service-fabric-aspnetcore/blob/develop/src/Microsoft.ServiceFabric.AspNetCore.HttpSys/HttpSysCommunicationListener.cs). The method accepts configuration delegate to customize [HttpSysOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.httpsys.httpsysoptions?view=aspnetcore-2.1) used to initialize listener.
-    ``` csharp
-    ...
+## UseUniqueServiceUrlIntegration()
 
-    .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseHttpSys();
-            listenerBuilder.UseHttpSys(options => { ... }) // <-- 'with options';
-        })
+Sets Service Fabric [middleware](https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-communication-aspnetcore#service-fabric-integration-middleware) to use unique URLs strategy.
 
-    ...
-    ```
+``` csharp
+// Example: Setting Service Fabric middleware to use unique URLs strategy.
+//
+// **WARNING**: This settigs overrides **UseReverseProxyIntegration()**.
 
-* `ConfigureWebHost(...)` is used to setup a delegate for `IWebHost` configuration using standard **aspnetcore** methods.
-    ``` csharp
-    ...
+...
 
-    .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.ConfigureWebHost(webHostBuilder => { ... })
-        })
+.DefineAspNetCoreListener(
+    listenerBuilder => 
+    {
+        listenerBuilder.UseUniqueServiceUrlIntegration();
+    })
 
-    ...
-    ```
-    
-    It is important to note that some of `IWebHostBuilder` configuration is implicitly overridden by other methods of **aspnetcore listener** builder. 
+...
+```
 
-    Method | Description
-    --- | --- 
-    UseUrls | Is automatically overriden by the information read from the `ServiceManifest.xml` endpoint information.
-    UseServiceFabricIntegration | Is overriden by calls to **aspnetcore listener**'s methods: `UseUniqueServiceUrlIntegration()` and `UseReverseProxyIntegration()`.
+## UseReverseProxyIntegration()
 
-## Defining a **remoting listener**
+Sets Service Fabric middleware to use reverse proxy strategy.
 
-**remoting listener** building block represents a configuration of Service Fabric Remoting V2 communication endpoint. It is defined using `DefineRemotingListener(...)` method that accepts a delegate used to setup **remoting listener** using `listenerBuilder`.
+``` csharp
+// Example: Setting Service Fabric middleware to use reverse proxy strategy.
+//
+// **WARNING**: This settigs overrides **UseUniqueServiceUrlIntegration()**.
+
+...
+
+.DefineAspNetCoreListener(
+    listenerBuilder => 
+    {
+        listenerBuilder.UseReverseProxyIntegration();
+    })
+
+...
+``` 
+
+## UseKestrel()
+
+Configures AspNetCoreListener to expose `IWebHost` using Kestrel server (using [KestrelCommunicationListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.aspnetcore.kestrelcommunicationlistener?view=azure-dotnet)). 
+
+The method has an overload that accepts an instance of [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0). The options are then used to configure Kestrel server.
+
+``` csharp
+// Example: Configuring AspNetCoreListener to use Kestrel server by using different method overloads.
+//
+// **WARNING**: This settings implicitely overrides IWebHost server even if it was
+//              explicetely defined inside ConfigureWebHost(...) method.
+...
+
+.DefineAspNetCoreListener(
+    listenerBuilder => 
+    {
+        listenerBuilder.UseKestrel();
+        listenerBuilder.UseKestrel(options => { ... }) // <-- 'with options';
+    })
+
+...
+```
+
+## UseHttpSys()
+
+Configures AspNetCoreListener to expose `IWebHost` using HttpSys server (using [HttpSysCommunicationListener](https://github.com/Microsoft/service-fabric-aspnetcore/blob/develop/src/Microsoft.ServiceFabric.AspNetCore.HttpSys/HttpSysCommunicationListener.cs)). 
+
+The method has an overload that accepts an instance of [HttpSysOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0). This options are then used to configure HttpSys server.
+
+``` csharp
+// Example: Configures AspNetCoreListener to use HttpSys server by using different method overloads.
+//
+// **WARNING**: This settings implicitely overrides IWebHost server even if it was
+//              explicetely defined inside ConfigureWebHost(...) method.
+
+...
+
+.DefineAspNetCoreListener(
+    listenerBuilder => 
+    {
+        listenerBuilder.UseHttpSys();
+        listenerBuilder.UseHttpSys(options => { ... }) // <-- 'with options';
+    })
+
+...
+```
+
+## ConfigureWebHost(...)
+
+Configures `IWebHost` using `IWebHostBuilder`. 
+
+``` csharp
+// Example: Configure IWebHost through IWebHostBuilder.
+
+...
+
+.DefineAspNetCoreListener(
+    listenerBuilder => 
+    {
+        listenerBuilder.ConfigureWebHost(webHostBuilder => { ... })
+    })
+
+...
+```
+
+When configuring `IWebHost` it is important to remember that it will be executed within Service Fabric and therefore some of the configuration will be set by the infrastructure.    
+
+Here is a table a methods overrides:
+
+Method | Description
+--- | --- 
+UseUrls | Calls to `UseUrls` are overridden by the information of the endpoint resource from `ServiceManifest.xml`.
+UseKestrel | Calls to `UseKestrel` are overridden by usage of `listenerBuilder.UseKestrel()` or `listenerBuilder.UseHttpSys()`.
+UseHttpSys | Calls to `UseHttpSys` are overridden by usage of `listenerBuilder.UseKestrel()` or `listenerBuilder.UseHttpSys()`.
+UseServiceFabricIntegration | Calls to `UseServiceFabricIntegration` are overridden by usage`listenerBuilder.UseUniqueServiceUrlIntegration()` or `listenerBuilder.UseReverseProxyIntegration()`.
+
+# RemotingListener
+
+RemotingListener (or **remoting listener** building block) represents configuration of [Service Fabric Remoting V2](https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-communication-remoting) endpoint. The RemotingListener is defined using `DefineRemotingListener(...)` method. This method accepts configuration action where all RemotingListener configuration is done.
 
 ``` csharp
 new HostBuilder()
@@ -122,171 +184,206 @@ new HostBuilder()
     .Run()
 ```
 
-The `listenerBuilder` is implements various methods for setting up Remoting V2 communication endpoint. 
+DefineRemotingListener configuration is done using `listenerBuilder`.
 
-* `UseEndpoint(...)` is used to set the name of endpoint resource defined in the `ServiceManifest.xml`. Setting the endpoint automatically instructs infrastructure to use the configuration from the endpoint resource and set the Service Fabric listener's name to the name of endpoint resource.
-    ``` csharp
-    ...
+## UseEndpoint(...)
 
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseEndpoint("ServiceEndpoint");
-        })
-    
-    ...
-    ``` 
+Sets the endpoint resource represented by RemotingListener (default: **none**). The name of endpoint resource can be found in `ServiceManifest.xml`.
 
-* `UseSettings(...)` is used to set custom [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet).
-    ``` csharp
-    ...
+**ServiceManifest.xml**
 
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseSettings(() => new FabricTransportRemotingListenerSettings()));
-        })
-    
-    ...
-    ``` 
+``` xml
+<ServiceManifest Name="ServicePkg" Version="1.0.0">
+    <Resources>
+        <Endpoints>
+            <Endpoint Name="ServiceEndpoint" ... />
+        </Endpoints>
+    </Resources>
+</ServiceManifest>
+```
 
-    It is important to note that some of the properties of `FabricTransportRemotingListenerSettings` are implicitly overridden by other methods of **remoting listener** builder. 
+**Program.cs**
 
-    Method | Overrides
-    --- | --- 
-    UseEndpoint | EndpointResourceName
+``` csharp
+// Example: Set RemotingListener endpoint to the endpoint resource from ServiceManifest.xml.
+//
+// **WARNING**: Setting the RemotingListener endpoint also automatically instructs infrastructure 
+//              to consume configuration of the endpoint resource from ServiceManifest.xml 
+//              and set the name of the ICommunicationListener to the name of the endpoint resource.
 
-* `UseImplementation<TImplementation>(...)` is used to set the remoting actions implementation. The implementation can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
-    The implementation consists from the _implementation interface_ and _implementation class_.
+...
 
-    The _implementation interface_ is always inherited from [IService](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.iservice?view=azure-dotnet).
-
-    ``` csharp
-    public interface IApiService : IService
+.DefineRemotingListener(
+    listenerBuilder => 
     {
-        Task<string> GetVersionAsync();
-    }
-    ```
+        listenerBuilder.UseEndpoint("ServiceEndpoint");
+    })
 
-    The _implementation class_ implements the _implementation interface_.
+...
+```
 
-    ``` csharp
-    public class ApiServiceImpl : IApiService
+## UseSettings(...)
+
+Sets the instance of [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet) to be used by remoting listener (default: **new FabricTransportRemotingListenerSettings()**)
+
+``` csharp
+// Example: Configure RemotingListener settings.
+
+...
+
+.DefineRemotingListener(
+    listenerBuilder => 
     {
-        public Task<string> GetVersionAsync()
-        {
-            return Task.FromResult("1.0");
-        }
+        listenerBuilder.UseSettings(() => new FabricTransportRemotingListenerSettings()));
+    })
+
+...
+``` 
+
+When providing custom `FabricTransportRemotingListenerSettings` it is important to remember that some of the settings will be set by the infrastructure.    
+
+Here is a table a methods overrides:
+
+Property | Overrides
+--- | --- 
+EndpointResourceName | Value of `EndpointResourceName` property is overridden by call to `listenerBuilder.UseEndpoint(...)` method.
+
+## UseImplementation<TImplementation>(...)
+
+Configures `IService` implementation. `IService` implementation consists from an `interface` inherited from `IService` interface and implementation `class`.
+
+**IApiService.cs**
+
+``` csharp
+// Example: Remoting API interface.
+//
+// **WARNING**: Remoting API interface should be inherited from IService interface.
+//              Please see https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.iservice?view=azure-dotnet
+
+public interface IApiService : IService
+{
+    Task<string> GetVersionAsync();
+}
+```
+
+**ApiServiceImpl.cs**
+
+``` csharp
+// Example: Remoting API interface implementation.
+
+public class ApiServiceImpl : IApiService
+{
+    public ApiServiceImpl(ServiceContext context, ICustomService service) 
+    { 
+        ... 
     }
-    ```
 
-    The implementation can be specified either as 'type' or as 'factory function'.
-
-    ``` csharp
-    ...
-
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseImplementation<ApiServiceImpl>(); // <-- as 'type'
-            listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl()); // <-- as 'factory function'
-            listenerBuilder.UseImplementation<ApiServiceImpl>(provider => new ApiServiceImpl()); // <-- as 'factory function with dependency injection'
-        })
-    
-    ...
-    ``` 
-
-    When implementation is specified as a type dependency injection is used to fullfil class constructor arguments.
-
-    ``` csharp
-    ...
-
-    public class ApiServiceImpl : IApiService
+    public Task<string> GetVersionAsync()
     {
-        public ApiServiceImpl(ServiceContext context, ICustomService service) { ... }
+        return Task.FromResult("1.0");
     }
-    
-    ...
+}
+```
 
-    listenerBuilder.UseImplementation<ApiServiceImpl>();
+This `UseImplementation<TImplementation>(...)` method has multiple overloads to configure remoting API implementation as `type`, `factory function` or `factory function` with `dependency injection`. 
 
-    ...
-    ```
+``` csharp
+// Example: Configuring remoting API implementation using different method overloads.
+//
+// **WARNING**: When remoting API implementation is configured as type then 
+//              dependency injection is used to supply constructor parameters.
 
-    In this example `ServiceContext` and `ICustomService` will be resolved through [Listener Level](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#listener-level) dependency injection container.
+...
 
-* `UseSerializationProvider<TSerializationProvider>(...)` is used to set custom [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet) serialization provider. The serialization provider can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
-    ``` csharp
-    ...
-
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseSerializationProvider<TSerializationProvider>(); // <-- as 'type'
-            listenerBuilder.UseSerializationProvider<TSerializationProvider>(() => new SerializationProviderImpl()); // <-- as 'factory function'
-            listenerBuilder.UseSerializationProvider<TSerializationProvider>(provider => new SerializationProviderImpl()); // <-- as 'factory function with dependency injection'
-        })
-    
-    ...
-    ```
-
-    When serialization provider is specified as a type dependency injection is used to fullfil class constructor arguments.
-
-    ``` csharp
-    ...
-
-    public class SerializationProviderImpl : IServiceRemotingMessageSerializationProvider
+.DefineRemotingListener(
+    listenerBuilder => 
     {
-        public SerializationProviderImpl(ServiceContext context, ICustomService service) { ... }
-    }
-    
-    ...
+        listenerBuilder.UseImplementation<ApiServiceImpl>(); // <-- as 'type'
+        listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl(...)); // <-- as 'factory function'
+        listenerBuilder.UseImplementation<ApiServiceImpl>(provider => new ApiServiceImpl(...)); // <-- as 'factory function with dependency injection'
+    })
 
-    listenerBuilder.UseImplementation<SerializationProviderImpl>();
+...
+``` 
 
-    ...
-    ```
+## UseSerializationProvider<TSerializationProvider>(...)
 
-    In this example `ServiceContext` and `ICustomService` will be resolved through [Listener Level](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#listener-level) dependency injection container.
+Sets the [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet) to be used for remoting communication serialization / deserialization.
 
-    
-* `UseHandler<THandler>(...)` is used to set custom [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) message handler. The message handler can be specified either as 'type', 'factory function' or 'factory function with dependency injection'.
-    ``` csharp
-    ...
+This `UseSerializationProvider<TSerializationProvider>(...)` method has multiple overloads to configure custom serialization provider as `type`, `factory function` or `factory function` with `dependency injection`. 
 
-    .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseHandler<THandler>(); // <-- as 'type'
-            listenerBuilder.UseHandler<THandler>(() => new HandlerImpl()); // <-- as 'factory function'
-            listenerBuilder.UseHandler<THandler>(provider => new HandlerImpl()); // <-- as 'factory function with dependency injection'
-        })
-    
-    ...
-    ```
+``` csharp
+// Example: Configuring custom IServiceRemotingMessageSerializationProvider using different method overloads.
+//
+// **WARNING**: When serialization provider is configured as type then 
+//              dependency injection is used to supply constructor parameters.
 
-    When message handler is specified as a type dependency injection is used to fullfil class constructor arguments. Because usually message handler implementation requires remoting interface implementation several special injections are available when resolving message handler: injection via [IService](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.iservice?view=azure-dotnet) and by implementation class.
+...
 
-    ``` csharp
-    ...
-
-    public class MessageHandlerImpl : IServiceRemotingMessageSerializationProvider
+.DefineRemotingListener(
+    listenerBuilder => 
     {
-        public MessageHandlerImpl(
-            ServiceContext context, 
-            ICustomService service, 
-            IService remotingImplementationByIService,
-            ApiServiceImpl remotingImplementationByClass) 
-        { 
-            ... 
-        }
+        listenerBuilder.UseSerializationProvider<TSerializationProvider>(); // <-- as 'type'
+        listenerBuilder.UseSerializationProvider<TSerializationProvider>(() => new SerializationProviderImpl()); // <-- as 'factory function'
+        listenerBuilder.UseSerializationProvider<TSerializationProvider>(provider => new SerializationProviderImpl()); // <-- as 'factory function with dependency injection'
+    })
+
+...
+```
+
+## UseHandler<THandler>(...)
+
+Sets the [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) to be used for remoting messages handling.
+
+This `UseHandler<THandler>(...)` method has multiple overloads to configure custom message handler as `type`, `factory function` or `factory function` with `dependency injection`. 
+
+``` csharp
+// Example: Configuring custom IServiceRemotingMessageHandler using different method overloads.
+//
+// **WARNING**: When message handler is configured as type then 
+//              dependency injection is used to supply constructor parameters.
+
+...
+
+.DefineRemotingListener(
+    listenerBuilder => 
+    {
+        listenerBuilder.UseHandler<THandler>(); // <-- as 'type'
+        listenerBuilder.UseHandler<THandler>(() => new HandlerImpl()); // <-- as 'factory function'
+        listenerBuilder.UseHandler<THandler>(provider => new HandlerImpl()); // <-- as 'factory function with dependency injection'
+    })
+
+...
+```
+
+The implementation of `IServiceRemotingMessageHandler` requires and instance of remoting API implementation. When the message handler is configured as `type` or `factory function with dependency injection` then remoting API implementation instance can be obtained using dependency injection either by requesting `IService` service or remoting API implementation service.
+
+``` csharp
+// Example: Obtaining remoting API implementation by requesting 
+//          IService type and ApiServiceImpl type.
+...
+
+public class MessageHandlerImpl : IServiceRemotingMessageHandler
+{
+    public MessageHandlerImpl(
+        IService asIService,
+        ApiServiceImpl asImplementationType) 
+    { 
+        ... 
     }
-    
-    ...
+}
 
-    listenerBuilder.UseImplementation<MessageHandlerImpl>();
+...
 
-    ...
-    ```
+.DefineRemotingListener(
+    listenerBuilder => 
+    {
+        listenerBuilder.UseImplementation<MessageHandlerImpl>();
+        listenerBuilder.UseImplementation<MessageHandlerImpl>(
+            provider => new MessageHandlerImpl(
+                provider.GetService<IService>(), 
+                provider.GetService<ApiServiceImpl>()));
+    })
 
-    In this example `ServiceContext`, `ICustomService` and `IService` will be resolved through [Listener Level](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#listener-level) dependency injection container. It is worth mentioning that `remotingImplementationByIService` and `remotingImplementationByClass` are the same class instance.
+...
+```

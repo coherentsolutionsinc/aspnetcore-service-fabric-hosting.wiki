@@ -1,58 +1,54 @@
-All _building blocks_ of **CoherentSolutions.Extensions.Hosting.ServiceFabric** share the same naming convention to express configuration methods behavior.
+All _block builders_ in **CoherentSolutions.Extensions.Hosting.ServiceFabric** project share the naming convention to express configuration methods behavior.
 
-## Use*(...) Methods
+## Use*(...) methods
 
-`Use(...)` methods allow to set custom values to be used by a `builder`. 
-
-Multiple invocations **don't** stack - only the last invocation counts.
+This family of methods is used to **set** custom values to be used by _block builder_. All subsequent calls **override** previously set value. 
 
 ``` csharp
+// Example: Set custom WebHostBuilder factory function to be used
+//          by **aspnetcore listener** when creating WebHostBuilder instance.
+
 ...
 
 .DefineAspNetCoreListener(
     listenerBuilder =>
     {
         listenerBuilder
-            .UseWebHostBuilder(() => CreateBuilderA())
-            .UseWebHostBuilder(() => CreateBuilderB()) // <-- This is the final value
+            .UseWebHostBuilder(() => { ... }) // <-- this value is overriden by next call.
+            .UseWebHostBuilder(() => { ... })
     });
 
 ...
 ```
+
 ## Configure*(...) Methods
 
-`Configure(...)` methods allow to enqueue a configuration delegate into `builder's` pipeline. 
-
-Multiple invocations **do** stack and are executed in order defined.
+This family of methods is used to enqueue enqueue configuration action into _builder's_ pipeline. All calls **do** stack.
 
 ``` csharp
+// Example: Configure two actions to be called to configure WebHostBuilder.
+
 ...
 
 .DefineAspNetCoreListener(
     listenerBuilder =>
     {
         listenerBuilder
-            .ConfigureWebHost(builder => /* code1 */)
-            .ConfigureWebHost(builder => /* code2 */)
+            .ConfigureWebHost(builder => { ... }) // <-- this action will be called first
+            .ConfigureWebHost(builder => { ... }) // <-- this action will be called second
     });
 
-...
-```
-
-Is equivalent to 
-
-``` csharp
-...
+// The equivalent configuration can be achieved using single
+// call to ConfigureWebHost.
 
 .DefineAspNetCoreListener(
     listenerBuilder =>
     {
         listenerBuilder
-            .ConfigureWebHost(
-                builder =>
+            .ConfigureWebHost(builder => 
                 { 
-                    /* code1 */
-                    /* code2 */
+                    ... // <-- the first block of code 
+                    ... // <-- the second block of code
                 })
     });
 
@@ -61,11 +57,11 @@ Is equivalent to
 
 ## Define*(...) Methods
 
-`Define(...)` methods allow to define a new building block. 
-
-Multiple invocations **count**. Each `Define()` create new building block.
+This family of methods is used to define new _building blocks_. Every call creates **new** _building block_.
 
 ``` csharp
+// Example: Defining two aspnetcore listeners.
+
 ...
 
 new HostBuilder()
@@ -77,9 +73,6 @@ new HostBuilder()
                     listenerBuilder => { ... })
                 .DefineAspNetCoreListener( // <-- Create new listener for 'endpoint2'
                     listenerBuilder => { ... });
-            //   ^ 
-            //   | 
-            // Now there are two listeners in total.
         })
 
 ...

@@ -1,120 +1,29 @@
-## Contents
+# Organization
 
-* [Introduction](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#introduction)
-* [Build-in Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#build-in-dependency-injection)
-* [Hierarchical Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#hierarchical-dependency-injection)
-* [Using Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#using-dependency-injection)
-    * [Services Registration](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#services-registration)
-    * [Services Consumption](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#services-consumption)
+All _building blocks_ are organized in the hierarchy with dependency injection levels where lower level receives all services available on the higher level.
 
-## Introduction
+* **host** (via `HostBuilder`) - is a root level
+    * **service** (via `serviceBuilder`) - service level
+        * **delegate** (via `delegateBuilder`) - delegate level
+        * **listener** (via `listenerBuilder`) - listener level
 
-All _building blocks_ have integration with dependency injection flow. Some of the dependencies are managed automatically by the infrastructure while others can be registered in entry point setup. Some of _building blocks_ have support for customization of dependency injection container by replacing the actual implementation of `IServiceCollection` used underneath.  
+This basically means that we can use any service defined on service level within the delegate. This is called **Hierarchical Services Registration**.
 
-## Build-in Dependency Injection
+Imagine the following example.
 
-All _building blocks_ have certain services available by default. These services can be divided into a few categories:
+You have a `StatefulService` with one `Delegate`, `AspNetCoreListener` and `RemotingListener`. All of them should use shared singleton instance of the `ISingletonService`and have the same implementations for two more services: `IScopedService` and `ITransientService`.
 
-* Root Level - these services are registered by `HostBuilder` and inside the `HostBuilder.ConfigureServices(...)` methods.
-    * [IConfiguration](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.configuration.iconfiguration?view=aspnetcore-2.1)
-    * [IHostingEnvironment](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostingenvironment?view=aspnetcore-2.1)
-        > **Developer's comment:**
-        >
-        > For **aspnetcore** listener there are two different registrations of `IHostingEnvironment`: 
-        > * `Microsoft.Extensions.Hosting.IHostingEnvironment` from `HostBuilder` 
-        > * `Microsoft.AspNetCore.Hosting.IHostingEnvironment` from `WebHostBuilder` 
-        >
-        > For **remoting** listener only `Microsoft.Extensions.Hosting.IHostingEnvironment` is registered.
-    * More registration by `HostBuilder`.
-* Service Level - these service are registered by the infrastructure and are specific to the service replica.
-    * Base - these services are registered using base classes and instances.
-        * [ServiceContext](https://docs.microsoft.com/en-us/dotnet/api/system.fabric.servicecontext?view=azure-dotnet)
-        * [IServicePartition](https://docs.microsoft.com/en-us/dotnet/api/system.fabric.iservicepartition?view=azure-dotnet)
-        * IServiceEventSource
-            ``` csharp
-            public interface IServiceEventSource
-            {
-                bool IsEnabled(EventLevel eventLevel);
-
-                void Verbose<T>(int eventId, string eventName, string eventCategoryName, string eventMessage, T eventData)
-                    where T : ServiceEventSourceData;
-
-                void Information<T>(int eventId, string eventName, string eventCategoryName, string eventMessage, T eventData)
-                    where T : ServiceEventSourceData;
-
-                void Warning<T>(int eventId, string eventName, string eventCategoryName, string eventMessage, T eventData) 
-                    where T : ServiceEventSourceData;
-
-                void Error<T>(int eventId, string eventName, string eventCategoryName, string eventMessage, T eventData)
-                    where T : ServiceEventSourceData;
-
-                void Critical<T>(int eventId, string eventName, string eventCategoryName, string eventMessage,T eventData)
-                    where T : ServiceEventSourceData;
-            }
-            ```
-    * Stateful Service - these services are registered when configuring Stateful Service.
-        * [StatefulServiceContext](https://docs.microsoft.com/dotnet/api/system.fabric.statefulservicecontext?view=azure-dotnet)
-        * [IStatefulServicePartition](https://docs.microsoft.com/dotnet/api/system.fabric.istatefulservicepartition?view=azure-dotnet)
-        * [IReliableStateManager](https://docs.microsoft.com/dotnet/api/microsoft.servicefabric.data.ireliablestatemanager?view=azure-dotnet)
-    * Stateless Service - these services are registered when configuring Stateless Service.
-        * [StatelessServiceContext](https://docs.microsoft.com/dotnet/api/system.fabric.statelessservicecontext?view=azure-dotnet)
-        * [IStatelessServicePartition](https://docs.microsoft.com/dotnet/api/system.fabric.istatelessservicepartition?view=azure-dotnet)
-* Listener Level - these service are registered by the infrastructure and are specific to the service replica listener.
-    * Base - these services are registered using base classes and instances.
-        * IServiceHostListenerInformation
-            ``` csharp
-            public interface IServiceHostListenerInformation
-            {
-                string EndpointName { get; }
-            }
-            ```
-    * **aspnetcore** - these listener services are registered when configuring **aspnetcore** listener.
-        * IServiceHostAspNetCoreListenerInformation
-            ``` csharp
-            public interface IServiceHostAspNetCoreListenerInformation : IServiceHostListenerInformation
-            {
-                string UrlSuffix { get; }
-            }
-            ```
-    * **remoting** - these listener services are registered when configuring **remoting** listener.
-        * IServiceHostRemotingListenerInformation
-            ``` csharp
-            public interface IServiceHostRemotingListenerInformation : IServiceHostListenerInformation
-            {
-            }
-            ```
-
-> **Developer's comment:**
->
-> It is important to understand that specific services registrations and service agnostics registrations point to the same instances i.e. `StatefulServiceContext` and `ServiceContext` would point to the same instance.
-
-All build components receive all dependencies registered in the hierarchy where each lower level receives all services from the upper level:
-
-| Name | Level |
-| --- | --- |
-| Root | 0 |
-| Service | 1 |
-| Delegates | 2 |
-| Listeners | 2 |
-
-## Hierarchical Dependency Injection
-
-Because of it's natural hierarchical structure **CoherentSolutions.Extensions.Hosting.ServiceFabric** supports **hierarchical** dependency injection. 
-
-Let's take a look on the example to understand how it works.
-
-You configure Stateful service and one of the things you need is that all listeners should have registered: `ITransientService`, `IScopedService` and `ISingletonService`. What is more important is that `ISingletonService` should be a real singleton and all endpoints should receive the same instance.
-
-Without hierarchical service registration you have only one choice: configure `ITransientService` and `IScopedService` in each listener and instantiate `ISingletonService` prior to setup but using **CoherentSolutions.Extensions.Hosting.ServiceFabric** this is simple to achieve. 
+Here the how it can be implemented without help of the infrastructure.
 
 ``` csharp
+// Example: Implementing use case by registering all dependencies on each level.
+
 var singleton = new SingletonService();
 new HostBuilder()
-    // Point 1: <-- Root Level
     .ConfigureServices( 
         services =>
         {
-            services.AddScoped<IScopedService, TransientService>();
+            services.AddScoped<IScopedService, ScopedService>();
             services.AddTransient<ITransientService, TransientService>();
             services.AddSingleton(singleton);
         })
@@ -122,210 +31,230 @@ new HostBuilder()
         serviceBuilder =>
         {
             serviceBuilder
-                // Point 2: <-- Service Level
-                .ConfigureDependencies(
-                    dependencies =>
-                    {
-                        // dependencies configuration
-                    });
-                // Point 3: <-- Delegate Level
                 .DefineDelegate(
                     delegateBuilder => 
                     {
-                        // delegate configuration
+                        delegateBuilder.ConfigureDependencies(
+                            dependencies =>
+                            {
+                                dependencies.AddScoped<IScopedService, ScopedService>();
+                                dependencies.AddTransient<ITransientService, TransientService>();
+                                dependencies.AddSingleton(singleton);
+                            });
                     })
-                // Point 4: <-- Listener Level
                 .DefineAspNetCoreListener(
                     listenerBuilder =>
                     {
-                        // listener configuration
+                        listenerBuilder.ConfigureWebHost(
+                            webHostBuilder =>
+                            {
+                                webHostBuilder.ConfigureServices(
+                                    services => 
+                                    {
+                                        services.AddScoped<IScopedService, ScopedService>();
+                                        services.AddTransient<ITransientService, TransientService>();
+                                        services.AddSingleton(singleton);
+                                    })
+                            });
                     })
-                // Point 5: <-- Listener Level
                 .DefineRemotingListener(
                     listenerBuilder =>
                     {
-                        // listener configuration
+                        listenerBuilder.ConfigureDependencies(
+                            dependencies =>
+                            {
+                                dependencies.AddScoped<IScopedService, ScopedService>();
+                                dependencies.AddTransient<ITransientService, TransientService>();
+                                dependencies.AddSingleton(singleton);
+                            });
                     });
-            })
+        })
     .Build();
 ```
 
-Here is how it works. 
+This would work unless implementation of `ISingletonService` is for example depends on the `IConfiguration` configured assembled by `HostBuilder`. In this case we aren't able to create instance of `ISingletonService` in advance.
 
-At `Point 1:` we configure services using native `HostBuilder` method. 
-
-> **Developer's comment**
-> 
-> These services will be used to create **Root Level** dependency injection container. This dependency injection container is accessible through `IHost.Services`. 
-
-Then at points `Point 1:`, `Point 2:`, `Point 3:` and `Point 4:` there would be separate dependency injection containers configures as:
+Here is how it can be implemented with the help of the infrastructure.
 
 ``` csharp
-services.AddScoped<IScopedService, TransientService>();
-services.AddTransient<ITransientService, TransientService>();
-services.AddSingleton(singleton);
-```
+// Example: Implementing use case by allowing infrastructure to expose
+//          hierarchy services registration.
 
-... i.e. all services registered on **Root Level** were re-registered on lower level containers.
-
-> **Developer's comment**
-> 
-> It is important to know that **scoped** and **transient** services are re-registered in the lower dependency injection containers and are resolved using lower level containers while all **singletons** are configured to be resolved using upper level dependency injection container.
-
-What would happen if we would register `ISingletonService` as singleton type?
-
-``` csharp
 new HostBuilder()
     .ConfigureServices( 
         services =>
         {
-            services.AddScoped<IScopedService, TransientService>();
+            services.AddScoped<IScopedService, ScopedService>();
             services.AddTransient<ITransientService, TransientService>();
             services.AddSingleton<ISingletonService, SingletonService>();
         })
+    .DefineStatefulServiceHost(
+        serviceBuilder =>
+        {
+            serviceBuilder
+                .DefineDelegate(delegateBuilder => { ... })
+                .DefineAspNetCoreListener(listenerBuilder => { ... })
+                .DefineRemotingListener(listenerBuilder => { ... });
+        })
+    .Build();
 ```
 
-The result would be absolutely the same. All lower level dependency injection containers would have configuration similar to:
+There is one very important points to understand: 
 
-``` csharp
-var singleton = rootContainer.GetRequeredService<ISingletonService>();
+1. Each _building block_ has it's own dependency injection container. The singleton services are **proxied** while scoped and transient services are **re-registered**. 
+2. The service registration isn't flowed when:
+    * Lower level dependency injection container already has the same service type registration.
 
-services.AddScoped<IScopedService, TransientService>();
-services.AddTransient<ITransientService, TransientService>();
-services.AddSingleton(singleton);
-```
-
-There are two reasons for dependency to be ignored and not promoted to lower level dependency injection container:
-
-1. If lower level dependency injection container already has same registration:
-
-   ``` csharp
-
-    new HostBuilder()
-        .ConfigureServices( 
-            services =>
-            {
-                services.AddTransient<ITransientService, RootTransientService>();
-            })
-        .DefineStatefulServiceHost(
-            serviceBuilder =>
-            {
-                serviceBuilder
-                    .ConfigureDependencies(
-                        dependencies =>
-                        {
-                            // All lower level containers would have 
-                            // LocalTransientService one instead of RootTransientService
-                            services.AddTransient<ITransientService, LocalTransientService>();
-                        });
-                })
-        .Build();
-
-   ```
-2. If registration is one of the system types:
-    * `IHostedService`
-
-## Using Dependency Injection
-
-### Services Registration
-
-In **CoherentSolutions.Extensions.Hosting.ServiceFabric** services can be registered on any dependency injection level.
-
-* **Root Level**
-    ``` csharp
-    new HostBuilder()
-        .ConfigureServices(
-            services => 
-            {
-                services.AddTransient<IClass, ClassImpl>();
-            })
-        .Build();
-    ```
-
-* **Service Level**
-    ``` csharp
-    new HostBuilder()
-        .DefineStatefulServiceHost(
-            serviceBuilder =>
-            {
-                serviceBuilder
-                    .ConfigureDependencies(
-                        dependencies => 
-                        {
-                            dependencies.AddTransient<IClass, ClassImpl>();
-                        });
-            })
-        .Build();
-    ```
-
-* **Delegate Level** <a name="delegate-level"></a>
-    ``` csharp
-    new HostBuilder()
-        .DefineStatefulServiceHost(
-            serviceBuilder =>
-            {
-                serviceBuilder
-                    .DefineDelegate(
-                        delegateBuilder =>
-                        {
-                            delegateBuilder
-                                .ConfigureDependencies(
-                                    services =>
-                                    {
-                                        services.AddTransient<IClass, ClassImpl>();
-                                    })
-                        });
-            })
-        .Build();
-    ```
-
-* **Listener Level** <a name="listener-level"></a>
-    * **aspnetcore** listener:
-        * Startup.ConfigureServices(...)
-        * IWebHostBuilder.ConfigureServices(...)
-            ``` csharp
-            new HostBuilder()
-                .DefineStatefulServiceHost(
-                    serviceBuilder =>
-                    {
-                        serviceBuilder
-                            .DefineAspNetCoreListener(
-                                listenerBuilder =>
-                                {
-                                    listenerBuilder
-                                        .ConfigureWebHost(
-                                            webHostBuilder =>
-                                            {
-                                                webHostBuilder.ConfigureServices(
-                                                    services => 
-                                                    {
-                                                        services.AddTransient<IClass, ClassImpl>();
-                                                    });
-                                            });
-                                });
-                    })
-                .Build();
-            ```
-        > **Developer's comment**
-        > 
-        > This methods are absolutely the same as default services registration flow in **aspnetcore** application.
-    * **remoting** listener:
         ``` csharp
+        // Example: Overridding service registered on the root level with different 
+        //          implementation on service level.
+
         new HostBuilder()
+            .ConfigureServices( 
+                services =>
+                {
+                    services.AddTransient<ITransientService, RootTransientService>();
+                })
             .DefineStatefulServiceHost(
                 serviceBuilder =>
                 {
                     serviceBuilder
-                        .DefineRemotingListener(
-                            listenerBuilder =>
+                        .ConfigureDependencies(
+                            dependencies =>
                             {
-                                listenerBuilder
-                                    .ConfigureDependencies(
-                                        services =>
-                                        {
-                                            services.AddTransient<IClass, ClassImpl>();
-                                        })
+                                // All lower level building block will now have 
+                                // LocalTransientService implementation instead of RootTransientService.
+                                services.AddTransient<ITransientService, LocalTransientService>();
                             });
-                })
+                    })
             .Build();
         ```
+    * Service registration is done for one of the system types: `IHostedService` etc.
+
+# Built-in services
+
+There are multiple services registered automatically by the infrastructure on all hierarchy levels.
+
+## Root level
+
+These services are registered automatically by `HostBuilder` on root level.
+
+* [IConfiguration](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.configuration.iconfiguration?view=aspnetcore-2.1)
+* [IHostingEnvironment](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.hosting.ihostingenvironment?view=aspnetcore-2.1)
+
+## Service level
+
+These services are registered automatically by the infrastructure on service level. 
+
+**Common**
+
+These service are common to both **stateful service** and **stateless service**.
+
+* `IServiceEventSource`
+
+    ``` csharp
+    public interface IServiceEventSource
+    {
+        bool IsEnabled(EventLevel eventLevel);
+
+        void Verbose<T>(int eventId, string eventName, string eventCategoryName, string eventMessage, T eventData)
+            where T : ServiceEventSourceData;
+
+        void Information<T>(int eventId, string eventName, string eventCategoryName, string eventMessage, T eventData)
+            where T : ServiceEventSourceData;
+
+        void Warning<T>(int eventId, string eventName, string eventCategoryName, string eventMessage, T eventData) 
+            where T : ServiceEventSourceData;
+
+        void Error<T>(int eventId, string eventName, string eventCategoryName, string eventMessage, T eventData)
+            where T : ServiceEventSourceData;
+
+        void Critical<T>(int eventId, string eventName, string eventCategoryName, string eventMessage,T eventData)
+            where T : ServiceEventSourceData;
+    }
+    ```
+
+**Stateful Service**
+
+These services are specific to **stateful service**
+
+* [StatefulServiceContext](https://docs.microsoft.com/dotnet/api/system.fabric.statefulservicecontext?view=azure-dotnet) also available as `ServiceContext`.
+* [IStatefulServicePartition](https://docs.microsoft.com/dotnet/api/system.fabric.istatefulservicepartition?view=azure-dotnet) also available as `IServicePartition`.
+* [IReliableStateManager](https://docs.microsoft.com/dotnet/api/microsoft.servicefabric.data.ireliablestatemanager?view=azure-dotnet)
+
+**Stateless Service**
+
+These services are specific to **stateless service**
+
+* [StatelessServiceContext](https://docs.microsoft.com/dotnet/api/system.fabric.statelessservicecontext?view=azure-dotnet) also available as `ServiceContext`.
+* [IStatelessServicePartition](https://docs.microsoft.com/dotnet/api/system.fabric.istatelessservicepartition?view=azure-dotnet) also available as `IServicePartition`.
+
+## Delegate level
+
+These services are registered automatically by the infrastructure on delegate level. 
+
+**Stateful Service**
+
+These services are specific to **stateful service**
+
+* `IStatefulServiceDelegateInvocationContext`
+
+    ``` csharp
+    public interface IStatefulServiceDelegateInvocationContext
+    {
+        StatefulServiceLifecycleEvent Event { get; }
+    }
+    ```
+
+**Stateless Service**
+
+These services are specific to **stateless service**
+* `IStatelessServiceDelegateInvocationContext`
+
+    ``` csharp
+    public interface IStatelessServiceDelegateInvocationContext
+    {
+        StatelessServiceLifecycleEvent Event { get; }
+    }
+    ```
+
+## Listener level
+
+These services are registered automatically by the infrastructure on listener level. 
+
+**AspNetCoreListener**
+
+These services are specific to **aspnetcore listener**. 
+
+* `IServiceHostAspNetCoreListenerInformation` also available as `IServiceHostListenerInformation`
+
+    ``` csharp
+    public interface IServiceHostListenerInformation
+    {
+        string EndpointName { get; }
+    }
+
+    public interface IServiceHostAspNetCoreListenerInformation : IServiceHostListenerInformation
+    {
+        // The URL suffix set by Service Fabric middleware 
+        // when setting UseUniqueServiceUrlIntegration() is on.
+        string UrlSuffix { get; }
+    }
+    ```
+
+**RemotingListener**
+
+These services are specific to **remoting listener**
+
+* `IServiceHostRemotingListenerInformation` also available as `IServiceHostListenerInformation`
+
+    ``` csharp
+    public interface IServiceHostListenerInformation
+    {
+        string EndpointName { get; }
+    }
+
+    public interface IServiceHostRemotingListenerInformation : IServiceHostListenerInformation
+    {
+    }
+    ```

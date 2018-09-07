@@ -1,8 +1,36 @@
-The **CoherentSolutions.Extensions.Hosting.ServiceFabric** provides a build-in integration with **Microsoft.Extensions.Logging** by providing an implementation `ILoggerProvider` class that uses a self-descriptive events of Event Tracing for Windows feature and redirects all usage of `ILogger` to the **(application type name).(service type name)** event source.
+All _building blocks_ have integration with the **Microsoft.Extensions.Logging**. This is done using custom implementation of `ILoggerProvider` class. All entries written using `ILogger<TCategory>` are redirected to ETW pipeline with **(application type name).(service type name)** event source.
 
-> This feature is **disabled** by default but can be enabled on building block basis and configured to redirect all event with `LogLevel.Information` and above.
+## Configuration
+
+The logging should be enabled by _building block_ basis (this configuration **doesn't** flow between levels). In order to enable logging the one should call `UseLoggerOptions(...)` method on the _building block_ and provide implementation of `IServiceHostLoggerOptions` with `IServiceHostLoggerOptions.LogLevel` different from `None`.
+
+**IServiceHostLoggerOptions.cs**
 
 ``` csharp
+public interface IServiceHostLoggerOptions
+{
+    // The level of events to redirect.
+    //
+    // Please see: https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.loglevel?view=aspnetcore-2.1
+    LogLevel LogLevel { get; }
+
+    // Indicates whether metadata items set as ILogger.BeginScope<TState>(...)
+    // should be transforment to string and included in the event entry.
+    //
+    // Each nested call to ILogger.BeginScope<TState>(...) will result in a
+    // new line sin metadata string.
+    bool IncludeMetadata { get; }
+
+    // Indicates whether exception stacktrace should be included in the event entry.
+    bool IncludeExceptionStackTrace { get; }
+}
+```
+
+**Program.cs**
+
+``` csharp
+// Example: Configuring logging for Delegate, AspNetCoreListener and RemotingListener.
+
 new HostBuilder()
     .DefineStatefulServiceHost(
         serviceBuilder =>
@@ -12,24 +40,40 @@ new HostBuilder()
                     delegateBuilder =>
                     {
                         delegateBuilder
-                            .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
+                            .UseLoggerOptions(() => { ... });
                     })
                 .DefineAspNetCoreListener(
                     listenerBuilder =>
                     {
                         listenerBuilder
-                            .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
+                            .UseLoggerOptions(() => { ... });
                     })
                 .DefineRemotingListener(
                     listenerBuilder =>
                     {
                         listenerBuilder
-                            .UseLoggerOptions(() => new ServiceHostListenerLoggerOptions());
+                            .UseLoggerOptions(() => { ... });
                     });
         });
 ```
 
-All events has the same structure (only the data in `Payload` section can differ):
+Infrastructure provide an implementation of `IServiceHostListenerLoggerOptions` in form of `ServiceHostListenerLoggerOptions`. The implementation has the following defaults: `LogLevel = LogLevel.Information`, `IncludeMetadata = true` and `IncludeExceptionStackTrace = true`.
+
+The events are written using existing `ILogger` API. In order to provide more information and be more specific the executing code can specify both `EventName` and `EventCategory`. The `EventCategory` is automatically set when `ILogger<T>` is obtained while `EventName` should be set explicitly using `EventId` structure.
+
+``` csharp
+// Example: Writing an "My message" event with "My Event" event name that falls into "Startup" event category.
+
+var logger = context.RequestServices.GetService<ILogger<Startup>>();
+
+logger.LogInformation(new EventId(-1 /* This value is ignored */, "My Event"), "My Message");
+```
+
+## Output
+
+All events entries written to ETW pipeline has common structure (the only different is the free form data in `Payload` section).
+
+**Common**
 
 ``` json5 
 {
@@ -44,13 +88,12 @@ All events has the same structure (only the data in `Payload` section can differ
   "ActivityID": null,
   "RelatedActivityID": null,
   "Payload": {
-    "EndpointName": "ServiceEndpoint", // *Listeners specific*
     "EventId": 10,
     "EventName": "My Event",
     "EventCategoryName": "StatefulService.Startup",
     "EventMessage": "My Message",
-    "EventStackTrace": "",
-    "EventMetatada": "RequestId:0HLEHD61437SI:00000002 RequestPath:/favicon.ico",
+    "EventStackTrace": "", // Exception stack trace.
+    "EventMetatada": "", // Metadata
     "ServiceName": "fabric:/App/StatefulService",
     "ServiceTypeName": "StatefulServiceType",
     "ReplicaOrInstanceId": 131731839104813560,
@@ -62,41 +105,8 @@ All events has the same structure (only the data in `Payload` section can differ
 }
 ```
 
-> **Developer's comment:**
->
-> The 'Id' and 'Message' fields of the general event structure aren't supported when using self-descriptive events in ETW. Please see Vance Morrison [comment][1].
+It is worth mentioning that `Id` and `Message` fields of the event structure aren't supported when using self-descriptive events in ETW. Please see Vance Morrison [comment](https://blogs.msdn.microsoft.com/vancem/2015/10/02/dynamically-defined-events-in-eventsource-v4-6/#comment-6933).
 
-`EventName` and `EventCategory` are controlled when writing the events:
+**Listener specific**
 
-``` csharp
-var logger = context.RequestServices.GetService<ILogger<Startup>>(); // EventCategoryName
-
-logger.LogInformation(new EventId(-1 /* This value is ignored */, "My Event" /* EventName */), "My Message");
-```
-
-`EventMetadata` and `EventStackTrace` are controlled by settings `IncludeMetadata` and `IncludeExceptionStackTrace` properties.
-
-``` csharp
-UseLoggerOptions(
-    () => new ServiceListenerLoggerOptions
-    {
-        IncludeMetadata = true,
-        IncludeExceptionStackTrace = true
-    })
-```
-
-`LogLevel` is controlled by setting `LogLevel` property.
-
-``` csharp
-UseLoggerOptions(
-    () => new ServiceListenerLoggerOptions
-    {
-        LogLevel = LogLevel.Information
-    })
-```
-
-> **Developer's comment:**
->
-> `EventMetadata` contains new line separated string values passed to `logger.BeginScope()`
-
-[1]: https://blogs.msdn.microsoft.com/vancem/2015/10/02/dynamically-defined-events-in-eventsource-v4-6/#comment-6933 "Vance Morrison's comment"
+When events are written from **listener** the event `Payload` contains additional field - `EndpointName` that is set to endpoint resource name represented by **listener**.

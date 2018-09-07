@@ -1,10 +1,44 @@
+## Version (upcoming)
+
+### New
+
+* Support for configuration of the service event when **delegate** is executed.
+
+    ``` csharp
+    new HostBuilder()
+        .DefineStatefulService(
+            serviceBuilder =>
+            {
+                serviceBuilder
+                    .DefineDelegate(delegateBuilder => delegateBuilder.UseEvent(...));
+            })
+        .DefineStatelessService(
+            serviceBuilder => 
+            {
+                serviceBuilder
+                    .DefineDelegate(delegateBuilder => delegateBuilder.UseEvent(...));      
+            })
+        .Build()
+        .Run();
+    ```
+
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates) for more details._
+
+* New sample **service-lifecycle-events** is now available to try configuring **delegates** to react on service events.
+
+    _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/service-lifecycle-events) for more details._
+
+### Fixed
+
+* An issue when events written using `ILogger<T>` from **delegate** body weren't redirected into ETW pipeline.
+
 ## Version 1.1
 
 ### Announcements
 
 * This version requires [Microsoft.ServiceFabric.AspNetCore.HttpSys](https://www.nuget.org/packages/Microsoft.ServiceFabric.AspNetCore.HttpSys). This is required in order to avoid conflict on [Microsoft.ServiceFabric.AspNetCore.Abstractions](https://www.nuget.org/packages/Microsoft.ServiceFabric.AspNetCore.Abstractions/) dependency. This is a subject to change in the next release i.e. there would be separate packages for using Kestrel and HttpSys servers. 
 
-    Please refer to this [issue](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/55) for details.
+    _Please see the [issue](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/55) for more details._
 
 ### Breaking Changes
 
@@ -35,11 +69,11 @@
 
     ```
 
-    The `configAction` is called after all configuration action registered via `ConfigureWebHost(...)` method are executed. It is used to configure everything that should be in sync with implementation of `ICommunicationListener`.
+    The `configAction` is called after all configuration action registered via `ConfigureWebHost(...)` method are executed. 
 
 ### New
 
-* Improved support of [Hierarchy Dependency Injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#hierarchical-dependency-injection). Now all open-generic singletons registered as `interface` are resolved into the same instance on all lower levels.
+* Improved support of hierarchy dependency injection. Now all open-generic singletons registered as `interface` type are correctly proxied to lower levels.
 
     ``` csharp
     new HostBuilder()
@@ -52,9 +86,9 @@
                 services.AddSingleton<IOpenGeneric<>, OpenGeneric<>>();
             })
         .DefineStatefulService(
-            serviceHostBuilder =>
+            serviceBuilder =>
             {
-                serviceHostBuilder
+                serviceBuilder
                     .DefineAspNetCoreListener(
                         listenerBuilder =>
                         {
@@ -70,7 +104,10 @@
         .Run();
     ```
 
-* Support for [HttpSysCommunicationListener](https://github.com/Microsoft/service-fabric-aspnetcore/blob/develop/src/Microsoft.ServiceFabric.AspNetCore.HttpSys/HttpSysCommunicationListener.cs).
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection) for more details._
+
+* Support for [HttpSysCommunicationListener](https://github.com/Microsoft/service-fabric-aspnetcore/blob/develop/src/Microsoft.ServiceFabric.AspNetCore.HttpSys/HttpSysCommunicationListener.cs) when configuring **aspnetcore listener**.
+
     ``` csharp
     ...
 
@@ -83,7 +120,9 @@
     ...
     ``` 
 
-* Support for customization of [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) when defining **remoting listener**. 
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#AspNetCoreListener) for more details._
+
+* Support for customization of [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) when configuring **remoting listener**. 
     ``` csharp
     ...
 
@@ -96,9 +135,11 @@
     ...
     ``` 
 
-* Support for manual dependency injection in customizations when defining **remoting listener**.
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#RemotingListener) for more details._
 
-    _Remoting Implementation_
+* Support for manual dependency injection when configuring **remoting listener**.
+
+    _Remoting API Implementation_
 
     ``` csharp
     ...
@@ -113,7 +154,7 @@
     ...
     ```
 
-    _Remoting Serializer_
+    _Remoting Serialization Provider_
 
     ``` csharp
     ...
@@ -128,7 +169,7 @@
     ...
     ```
 
-    _Remoting Handler
+    _Remoting Message Handler_
 
     ``` csharp
     ...
@@ -143,9 +184,11 @@
     ...
     ``` 
 
-* Support for server options and transport settings configuration when configuring **aspnetcore** or **remoting** listeners.
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#RemotingListener) for more details._
 
-    Configure [HttpSysOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.httpsys.httpsysoptions?view=aspnetcore-2.1) when using HttpSys.
+* Support for customization of server options and transport settings when configuring **aspnetcore listener** or **remoting listener**.
+
+    Configure with [HttpSysOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.httpsys.httpsysoptions?view=aspnetcore-2.1) when using HttpSys.
 
     ``` csharp
     ...
@@ -159,7 +202,7 @@
     ...
     ``` 
 
-    Configure [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0) when using Kestrel.
+    Configure with [KestrelServerOptions](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.server.kestrel.kestrelserveroptions?view=aspnetcore-2.0) when using Kestrel.
 
     ``` csharp
     ...
@@ -173,7 +216,7 @@
     ...
     ```
 
-    Configure [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet) when using remoting.
+    Configure with [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet) when using remoting.
 
     ``` csharp
     ...
@@ -187,6 +230,8 @@
     ...
     ``` 
 
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners) for more details._
+
 ## Version 1.0
 
 ### Announcements
@@ -195,51 +240,65 @@
 
 ### Breaking Changes
 
-* Renamed `.UseEndpointName(...)` to `.UseEndpoint(...)` for both **aspnetcore** and **remoting** listeners.
+* Renamed `.UseEndpointName(...)` to `.UseEndpoint(...)` for both **aspnetcore listener** and **remoting listener**.
 
 ## Version 0.9.4-alpha
 
 ### Breaking Changes
 
-* Replace `ConfigureStatefulService(...)` and `ConfigureStatelessService(...)` with `DefineStatefulService(...)` and `DefineStatelessService(...)` methods. This is related to the updated behavior of these methods - previously their behavior was additive and used to configure single stateful or stateless service, now each call to `Define*Service(...)` would result in a separate service configuration flow. In general this allows to configure multiple services from the same code package in one place ([article][7]).
-* Removed `ConfigureDependencies(...)` from **aspnetcore** listener because there is no generic way to override `IServiceCollection` used by `WebHostBuilder`.
+* Replace `ConfigureStatefulService(...)` and `ConfigureStatelessService(...)` with `DefineStatefulService(...)` and `DefineStatelessService(...)` methods. This is related to the updated behavior of these methods - previously their behavior was additive and used to configure single **stateful service** or **stateless service**. Now each call to `DefineStatefulService(...)` or `DefineStatelessService(...)` would result into registration of new **service**.
+ 
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services) for more details._
+
+* Removed `ConfigureDependencies(...)` from **aspnetcore listener**  because there is no generic way to override `IServiceCollection` used by `WebHostBuilder`.
 
 ### New
 
-* A way to override dependencies container used in **service**, **delegate** and **remoting** listeners by calling `UseDependencies(...)`.
+* A way to override dependencies container used in **service**, **delegate** and **remoting listener** using `UseDependencies(...)` method.
 * A way to define a **delegate** to execute in service `RunAsync(...)` method ([article][6])
 
 ## Version 0.8.2-alpha
 
 ### Fixed
 
-* A bug when ServiceType was registered multiple times ([issue][5])
+* A bug when ServiceType was registered multiple times.
+  
+    _Please see the [issue](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/30) for more details._
 
 ## Version 0.8.1-alpha
 
 ### Announcement
 
-* Now this package is integrates into [HostBuilder][4] and allows easy-to-use configuration flow for Reliable Services
-* Renamed project to **CoherentSolutions.Extensions.Hosting.ServiceFabric** 
+* Integration with [HostBuilder](https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1). This allows easy-to-go configuration flow.
+* Project is renamed to **CoherentSolutions.Extensions.Hosting.ServiceFabric**.
 
 ## Version 0.7.2-alpha
 
 ### New
 
-* Support for Service Remoting
-* Support for Hierarchical Services Registration when configuring Stateful or Stateless Service ([article][3])
+* Support for Service Remoting V2.
+
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#RemotingListener) for more details._
+
+* Support for hierarchical dependency injection when configuring **stateful service** or **stateless service**.
+
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection) for more details._
 
 ## Version 0.6.3-alpha
 
 ### Fixed
 
-* A bug when minimal configuration of `IWebHost` throw an exception ([issue][2])
+* A bug when minimal configuration of `IWebHost` throw an exception.
+
+    _Please see the [issue](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/6) for more details._
 
 ## Version 0.6.2-alpha
 
 ### New
 
-* Support for Microsoft.Extensions.Logging event redirection to ETW ([article][1]).
+* Support for Microsoft.Extensions.Logging event redirection to ETW. 
+
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging) for more details._
 
 ## Version 0.5.1-alpha
 
@@ -247,9 +306,6 @@
 
 * The initial release. 
 
-[1]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Integration#microsoftextensionslogging---built-in-iloggerprovider
-[2]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/6
-[3]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Hierarchical-Services-Registration
 [4]: https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
 [5]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/30
 [6]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates
