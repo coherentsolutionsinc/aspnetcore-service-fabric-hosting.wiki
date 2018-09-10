@@ -41,9 +41,9 @@ When configuring **stateful service** the `UseEvent(...)` accepts values of `Sta
 [Flags]
 public enum StatefulServiceLifecycleEvent
 {
-    // This service event occurs when replica initializition begins. 
+    // This service event occurs when replica initialization begins. 
     //
-    // All delegates are guaranted to be executed before any of ICommunicationListeners is created.
+    // All delegates are guaranteed to be executed before any of ICommunicationListeners is created.
     //
     // **WARNING**: All delegate does **not** have **write** access to reliable state.
     OnStartup,
@@ -55,7 +55,7 @@ public enum StatefulServiceLifecycleEvent
 
     // This service event occurs when primary replica begins execution.
     //
-    // All delegates are guaranted to be executed after all ICommunicationListeners are opened. 
+    // All delegates are guaranteed to be executed after all ICommunicationListeners are opened. 
     // All delegates have **write** access to reliable state.
     //
     // **WARNING**: This event occurs every time replica is promoted to primary replica.
@@ -63,7 +63,7 @@ public enum StatefulServiceLifecycleEvent
 
     // This service event occurs when replica is shutting down.
     //
-    // All delegates are guaranted to be executed after all ICommunicationListeners are closed.
+    // All delegates are guaranteed to be executed after all ICommunicationListeners are closed.
     //
     // **WARNING**: All delegate does **not** have **write** access to reliable state.
     //
@@ -73,7 +73,7 @@ public enum StatefulServiceLifecycleEvent
 
     // This service event occurs when replica detected data loss.
     //
-    // Please see the official documantation: 
+    // Please see the official documentation: 
     // https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-backup-restore#restore
     OnDataLoss,
 
@@ -91,22 +91,22 @@ When configuring **stateless service** the `UseEvent(...)` accepts values of `St
 [Flags]
 public enum StatelessServiceLifecycleEvent
 {
-    // This service event occurs when instance initializition begins. 
+    // This service event occurs when instance initialization begins. 
     //
-    // All delegates are guaranted to be executed before any of ICommunicationListeners is created.
+    // All delegates are guaranteed to be executed before any of ICommunicationListeners is created.
     OnStartup,
 
     // This service event occurs when instance begins execution.
     //
-    // All delegates are guaranted to be executed after all ICommunicationListeners are opened. 
+    // All delegates are guaranteed to be executed after all ICommunicationListeners are opened. 
     OnRun,
 
     // This service event occurs when instance is shutting down.
     //
-    // All delegates are guaranted to be executed after all ICommunicationListeners are closed.
+    // All delegates are guaranteed to be executed after all ICommunicationListeners are closed.
     //
     // **WARNING**: If event payload has IsAborting set to true then instance is terminated
-    //              abnormaly and there no more guarantees.
+    //              abnormally and there no more guarantees.
     OnShutdown
 }
 ```
@@ -275,7 +275,6 @@ All delegate parameters are automatically populated using [dependency injection]
 
 Asynchronous delegates can require caller's `CancellationToken`. The `CancellationToken` can be obtained by adding `CancellationToken` parameter to delegate.
 
-
 ``` csharp
 // Example: Obtaining CancellationToken in asynchronous delegate.
 //
@@ -288,7 +287,7 @@ Asynchronous delegates can require caller's `CancellationToken`. The `Cancellati
     delegateBuilder =>
     {
         delegateBuilder.UseDelegate(
-            (IStatelessServiceEventPayloadOnShutdown eventPayload) => { ... }));
+            (CancellationToken cancellationToken) => Task.Delay(Timeout.Infinite, cancellationToken));
     }
 )
 
@@ -310,7 +309,7 @@ In addition to `CancellationToken`, `UseDelegate(...)` supports direct injection
     delegateBuilder =>
     {
         delegateBuilder.UseDelegate(
-            (CancellationToken cancellationToken) => Task.Delay(Timeout.Infinite, cancellationToken));
+            (IStatelessServiceEventPayloadOnShutdown eventPayload) => { ... }));
     }
 )
 
