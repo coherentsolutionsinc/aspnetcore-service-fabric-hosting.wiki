@@ -32,7 +32,7 @@
 
 * An issue when events written using `ILogger<T>` from **delegate** body weren't redirected into ETW pipeline.
 
-## Version 1.1
+## Version 1.1.0
 
 ### Announcements
 
@@ -232,7 +232,7 @@
 
     _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners) for more details._
 
-## Version 1.0
+## Version 1.0.0
 
 ### Announcements
 
