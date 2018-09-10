@@ -1,3 +1,9 @@
+## Version 1.2.1
+
+### Fixed
+
+* An issue when injection of `IStatefulServiceEventPayloadOnDataLoss` was failing for **delegates** configured to react on `StatefulServiceLifecycleEvent.OnDataLoss` event.
+
 ## Version 1.2.0
 
 ### New
