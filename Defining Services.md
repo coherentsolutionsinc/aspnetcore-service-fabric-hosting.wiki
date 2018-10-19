@@ -1,4 +1,4 @@
-The **service** building block represents a configuration of [reliable service](https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-introduction). The service configuration is started using `DefineStatefulService(...)`:
+The stateful service is defined using `DefineStatefulService(...)` method:
 
 ``` csharp
 new HostBuilder()
@@ -7,7 +7,7 @@ new HostBuilder()
     .Run()
 ```
 
-... or `DefineStatelessService(...)` extension method on existing `HostBuilder` instance:
+The stateless service is defined using `DefineStatelessService(...)` method:
 
 
 ``` csharp
@@ -17,18 +17,36 @@ new HostBuilder()
     .Run()
 ```
 
+You can configure more than one service using the same `HostBuilder` instance. This is done using multiple calls to `DefineStatefulService(...)` or `DefineStatelessService(...)` methods:
+
+``` csharp
+new HostBuilder()
+    .DefineStatefulService(serviceBuilder => { ... })
+    .DefineStatelessService(serviceBuilder => { ... })
+    .Build()
+    .Run()
+```
+
+> **Warning**
+>
+> _When configuring multiple services within the same assembly and these services use shared process hosting model then all statics are shared between services. More information about shared hosting process model can be found https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-hosting-model_
+
 ## Linking service configuration to service declaration
 
-Service configuration **has to be** linked to the one of the service types declared in `ServiceManifest.xml`. This is done by calling `UseServiceType(...)` method.
+No matter whether you are configuring stateful or stateless service the service configuration **has to be** linked to the one of the service types declared in `ServiceManifest.xml`. 
 
 ``` xml
 <ServiceManifest Name="ServicePkg" Version="1.0.0">
     <ServiceTypes>
         <!-- @ServiceTypeName is the service type name. -->
-        <StatefulServiceType ServiceTypeName="StatefulServiceType" HasPersistedState="true" />
+        <StatefulServiceType 
+            ServiceTypeName="StatefulServiceType" 
+            HasPersistedState="true" />
     </ServiceTypes>
 </ServiceManifest>
 ```
+
+The linkage is done using `UseServiceType(...)` method:
 
 ``` csharp
 ...
@@ -43,34 +61,22 @@ Service configuration **has to be** linked to the one of the service types decla
 ...
 ```
 
-You also can configure more than one service. This is done using configuration in `ServiceManifest.xml` and by multiple calls to `DefineStatefulService(...)` or `DefineStatelessService(...)` methods.
-
-``` xml
-<ServiceManifest Name="ServicePkg" Version="1.0.0">
-    <ServiceTypes>
-        <StatefulServiceType ... />
-        <StatelessServiceType ... />
-    </ServiceTypes>
-</ServiceManifest>
-```
-
-``` csharp
-new HostBuilder()
-    .DefineStatefulService(serviceBuilder => { ... })
-    .DefineStatelessService(serviceBuilder => { ... })
-    .Build()
-    .Run()
-```
-
-> **Warning**
->
-> _When configuring multiple services within the same assembly and these services use shared process hosting model then all statics are shared between services. More information about shared hosting process model can be found https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-hosting-model_
-
 ## Reconfiguring service's Event Source
 
-Because of dynamic nature of the Service Fabric environment ETW (Event Tracing for Windows) is the recommended way to report service events. By default on startup service creates an instance self-descriptive event source with **AppType-ServiceType** name. This event source doesn't define any identifiable events and used to replicate events written using `ILogger<T>` implementation (please see [Understanding Logging](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging)).
+ETW (Event Tracing for Windows) is the recommended way to report service events in Service Fabric. By default on startup infrastructure creates an instance self-descriptive event source with `AppType-ServiceType` name. This event source doesn't define any identifiable events and used to replicate events written using `ILogger<T>` interface (please see [Understanding Logging](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging)).
 
-Service supports a way to override the instance of event source to use. This is done using `SetupEventSource(...)` method.
+The default behavior can be overridden using `SetupEventSource(...)` method:
+
+``` csharp
+.DefineStatefulService(
+    serviceBuilder =>
+    {
+        serviceBuilder
+            .SetupEventSource(eventSourceBuilder => { ... });
+    })
+```
+
+The re-configuration is done by overriding the implementation of the event source. This is done using `UseImplementation(...)` method:
 
 ``` csharp
 .DefineStatefulService(
@@ -88,9 +94,7 @@ Service supports a way to override the instance of event source to use. This is 
 
 The `UseImplementation(...)` method allows to specify a factory function used to create an instance of event source. The event source `class` should implement `IServiceEventSource` interface - this is required to support `ILogger<T>` event redirection. 
 
-_One of the `UseImplementation(...)` factory function can use dependency injection support when creating instance of event source. The event source has access to [event source](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection#Event-Source) level dependencies. 
-
-The typical event source `class` can look like this:
+The event source `class` implementation can be similar to this:
 
 ``` csharp
 [EventSource(Name = "App-Service")]
@@ -153,11 +157,11 @@ internal sealed class ServiceEventSource : EventSource, IServiceEventSource
 }
 ```
 
-This implementation has two events defined `ServiceMessage` and `GetValueMethodInvoked`. The `ServiceMessage` event is used to write all logs redirected from `ILogger<T>` usage through the `WriteEvent` method. The `GetValueMethodInvoked` method can be consumed directly in code by using the singleton instance `ServiceEventSource.Current.GetValueMethodInvoked(...)`.
+This implementation has two events defined: `ServiceMessage` and `GetValueMethodInvoked`. The `ServiceMessage` event is used to write all entries redirected from `ILogger<T>` and `GetValueMethodInvoked` method is used directly in code using singleton instance of event source: `ServiceEventSource.Current.GetValueMethodInvoked(...)`.
 
 ### Specialized Interfaces
 
-Because writing events through `ILogger<T>` doesn't allow us to leverage all the benefits of the event source and usage of singleton instance hardly can be called "best practice" the infrastructure provides a support for so called **specialized interfaces**. These interfaces are derived from `IServiceEventSourceInterface` and are implemented by event source `class`.
+Writing events through `ILogger<T>` doesn't allow you to leverage all the benefits of the event source and usage of the singleton instance hardly can be called "best practice". The infrastructure provides a support for so called **specialized interfaces**. These interfaces are derived from `IServiceEventSourceInterface`.
 
 ``` csharp
 public interface IApiServiceEventSource : IServiceEventSourceInterface
@@ -165,6 +169,8 @@ public interface IApiServiceEventSource : IServiceEventSourceInterface
     void GetValueMethodInvoked();
 }
 ```
+
+When event source `class` implements a specialized interface then during initialization the same instance of event source is automatically registered in all dependency injection containers as interfaces, type and as `IServiceEventSource` interface. 
 
 ``` csharp
 [EventSource(Name = "App-Service")]
@@ -174,10 +180,4 @@ internal sealed class ServiceEventSource : EventSource, IServiceEventSource, ISe
 }
 ```
 
-During initialization the same instance of event source is automatically registered in all dependency injection containers using these interfaces, its type and by `IServiceEventSource` interface. This allows to hide the implementation behind the specifically designed interface and leverage benefits of interface segregation, usage of event sourcing, etc.
-
-## What's next?
-
-Service configuration is composed from multiple components: [event source](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Services#Reconfiguring-service-s-Event-Source), [event handlers, background jobs](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Event-Handlers-and-Background-Jobs) and [endpoints](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Endpoints).
-
-All these components implement the real service workload.
+Usage of specialized interfaces allows to hide the implementation behind the specifically designed interface and leverage benefits of interface segregation, usage of event sourcing, etc.
