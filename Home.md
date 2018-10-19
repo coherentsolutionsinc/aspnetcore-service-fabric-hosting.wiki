@@ -9,8 +9,8 @@ Here you can find technical information, tutorials and sample applications.
 ## Getting Started
 
 * [Defining Services][3] - this document describes how to configure services, event handlers, background jobs and endpoints.
-* [Defining Delegates](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-delegates)
-* [Defining Listeners](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-listeners)
+    * [Defining Delegates][4] - this document section describes how to configure event handlers and background jobs.
+    * [Defining Listeners][5] - this document section describes how to configure endpoints.
 
 ## Understanding the Project
 
@@ -29,6 +29,8 @@ Here you can find technical information, tutorials and sample applications.
 [1]:  https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
 [2]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming
 [3]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services
+[4]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-delegates
+[5]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-listeners
 [6]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging
 [7]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection
 [8]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-service
