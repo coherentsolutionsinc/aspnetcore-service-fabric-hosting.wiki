@@ -4,13 +4,15 @@ Here you can find technical information, tutorials and sample applications.
 
 ## About
 
-**CoherentSolutions.Extensions.Hosting.ServiceFabric** is an extension to existing [HostBuilder][1]. This extensions provides rich configuration support for configuring [Reliable Services][11] in terms of building blocks: **service**, **delegate** and **listener**.
+**CoherentSolutions.Extensions.Hosting.ServiceFabric** is an extension to existing [HostBuilder][1]. This extensions provides rich configuration support for configuring [Reliable Services][11]. The configuration is structured in form of building blocks. Configuration of building blocks is done using special builders. 
+
+There are three building blocks: **service**, **delegate** and **listener**. The **service** building block is used to define the service ex. stateful or stateless. The **delegate** and **listener** building blocks are nested within **service** and used to configure event handlers, background jobs and endpoint listeners.
 
 ### Getting Started
 
-* [Defining Services][3] - this document describes how to configure **service** building block.
-* [Defining Delegates][4] - this document describes how to configure **delegate** building block.
-* [Defining Listeners][5] - this document describes how to configure **listener** building block.
+* [Defining Services][3] - this document describes how to configure stateful or stateless service using **service** building block.
+* [Defining Delegates][4] - this document describes how to configure event handlers and background jobs using **delegate** building block.
+* [Defining Listeners][5] - this document describes how to configure endpoint listeners using **listener** building block.
 
 ### Understanding the Project
 
