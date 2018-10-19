@@ -9,6 +9,8 @@ Here you can find technical information, tutorials and sample applications.
 ## Getting Started
 
 * [Defining Services][3] - this document describes how to configure services, event handlers, background jobs and endpoints.
+* [Defining Delegates](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-delegates)
+* [Defining Listeners](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-listeners)
 
 ## Understanding the Project
 

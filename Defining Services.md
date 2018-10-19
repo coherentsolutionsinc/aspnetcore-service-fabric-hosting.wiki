@@ -455,7 +455,7 @@ public interface IStatelessServiceEventPayloadOnShutdown
 }
 ```
 
-## Configuring action to execute
+### Configuring action to execute
 
 The action to execute is configured using `UseDelegate(...)` method:
 
@@ -682,7 +682,7 @@ UseKestrel | Calls to `UseKestrel` are overridden by usage of `listenerBuilder.U
 UseHttpSys | Calls to `UseHttpSys` are overridden by usage of `listenerBuilder.UseKestrel()` or `listenerBuilder.UseHttpSys()`.
 UseServiceFabricIntegration | Calls to `UseServiceFabricIntegration` are overridden by usage`listenerBuilder.UseUniqueServiceUrlIntegration()` or `listenerBuilder.UseReverseProxyIntegration()`.
 
-## Configuring RemotingListener
+### Configuring RemotingListener
 
 The configuration starts using `DefineRemotingListener(...)` method:
 
@@ -697,7 +697,7 @@ new HostBuilder()
     .Run()
 ```
 
-### Configuring custom FabricTransportRemotingListenerSettings
+#### Configuring custom FabricTransportRemotingListenerSettings
 
 You can customize [FabricTransportRemotingListenerSettings](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.fabrictransport.runtime.fabrictransportremotinglistenersettings?view=azure-dotnet) using `UseSettings(...)` method:
 
@@ -721,7 +721,7 @@ Property | Overrides
 --- | --- 
 EndpointResourceName | Value of `EndpointResourceName` property is overridden by call to `listenerBuilder.UseEndpoint(...)` method.
 
-### Configuring custom IServiceRemotingMessageSerializationProvider
+#### Configuring custom IServiceRemotingMessageSerializationProvider
 
 You can use custom implementation of [IServiceRemotingMessageSerializationProvider](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.iserviceremotingmessageserializationprovider?view=azure-dotnet).
 
@@ -745,7 +745,7 @@ This is done using `UseSerializationProvider<TSerializationProvider>(...)` metho
 >
 > _When `IServiceRemotingMessageSerializationProvider` is configured 'as type' all its parameters are automatically resolved using dependency injection._
 
-### Configuring custom IServiceRemotingMessageHandler
+#### Configuring custom IServiceRemotingMessageHandler
 
 You can use custom implementation of [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet).
 
@@ -786,7 +786,7 @@ public class MessageHandlerImpl : IServiceRemotingMessageHandler
 
 ```
 
-### Configuring implementation
+#### Configuring implementation
 
 The remoting implementation consists from an `interface` inherited from `IService` and implementation `class`.
 

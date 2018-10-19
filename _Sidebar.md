@@ -4,7 +4,9 @@
 * [**Home**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki)
 * [**Version History**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Version-History)
 * **GETTING STARTED**
-  * [**Defining Services**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services)
+  * [**Defining Service**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services)
+  * [**Defining Delegates**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-delegates)
+  * [**Defining Listeners**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-listeners)
 * **UNDERSTANDING THE PROJECT**
   * [**Naming**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming)
   * [**Understanding Logging**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging)
