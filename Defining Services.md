@@ -17,7 +17,7 @@ new HostBuilder()
     .Run()
 ```
 
-You can define more than one service using the same `HostBuilder` instance. This is done using multiple calls to `DefineStatefulService(...)` or `DefineStatelessService(...)` methods:
+You can define more than one service using the same `HostBuilder` instance. This is done using multiple calls to `DefineStatefulService(...)` and `DefineStatelessService(...)` methods:
 
 ``` csharp
 new HostBuilder()
@@ -33,7 +33,7 @@ new HostBuilder()
 
 ## Linking service configuration to service declaration
 
-No matter whether you are configuring stateful or stateless service the service configuration **has to be** linked to the one of the service types declared in `ServiceManifest.xml`. 
+No matter whether you are defining stateful or stateless service the service configuration **has to be** linked to the one of the service types declared in `ServiceManifest.xml`. 
 
 ``` xml
 <ServiceManifest Name="ServicePkg" Version="1.0.0">
@@ -92,26 +92,36 @@ The re-configuration is done by overriding the implementation of the event sourc
     })
 ```
 
-The `UseImplementation(...)` method allows to specify a factory function used to create an instance of event source. The event source `class` should implement `IServiceEventSource` interface - this is required to support `ILogger<T>` event redirection. 
+The `UseImplementation(...)` method allows to specify a factory function used to create an instance of event source. 
 
-The event source `class` implementation can be similar to this:
+> **Information**
+>
+> _The event source `class` should implement `IServiceEventSource` interface. This is required to support `ILogger<T>` event redirection._
+
+Here is the example of event source `class` implementation:
 
 ``` csharp
 [EventSource(Name = "App-Service")]
-internal sealed class ServiceEventSource : EventSource, IServiceEventSource
+internal sealed class ServiceEventSource 
+    : EventSource, IServiceEventSource
 {
     public static class Keywords
     {
-        public const EventKeywords ApiController = (EventKeywords) 0x4L;
+        public const EventKeywords ApiController 
+            = (EventKeywords) 0x4L;
     }
 
     private const int ServiceMessageEventId = 2;
 
     private const int GetValueMethodInvokedId = 7;
 
-    public static readonly ServiceEventSource Current = new ServiceEventSource();
+    public static readonly ServiceEventSource Current 
+        = new ServiceEventSource();
 
-    [Event(GetValueMethodInvokedId, Level = EventLevel.Informational, Message = "GetValueMethodInvoked", Keywords = Keywords.ApiController)]
+    [Event(GetValueMethodInvokedId, 
+        Level = EventLevel.Informational, 
+        Message = "GetValueMethodInvoked", 
+        Keywords = Keywords.ApiController)]
     public void GetValueMethodInvoked()
     {
         this.WriteEvent(GetValueMethodInvokedId);
@@ -132,7 +142,9 @@ internal sealed class ServiceEventSource : EventSource, IServiceEventSource
             eventData.EventMessage);
     }
 
-    [Event(ServiceMessageEventId, Level = EventLevel.Informational, Message = "{7}")]
+    [Event(ServiceMessageEventId, 
+        Level = EventLevel.Informational, 
+        Message = "{7}")]
     private void ServiceMessage(
         string serviceName,
         string serviceTypeName,
@@ -157,11 +169,16 @@ internal sealed class ServiceEventSource : EventSource, IServiceEventSource
 }
 ```
 
-This implementation has two events defined: `ServiceMessage` and `GetValueMethodInvoked`. The `ServiceMessage` event is used to write all entries redirected from `ILogger<T>` and `GetValueMethodInvoked` method is used directly in code using singleton instance of event source: `ServiceEventSource.Current.GetValueMethodInvoked(...)`.
+This implementation has two events defined: `ServiceMessage` and `GetValueMethodInvoked`:
+
+* The `ServiceMessage` event is used to write all entries redirected from `ILogger<T>`.
+* The `GetValueMethodInvoked` method is intended to be used directly in code: `ServiceEventSource.Current.GetValueMethodInvoked(...)`.
 
 ### Specialized Interfaces
 
-Writing events through `ILogger<T>` doesn't allow you to leverage all the benefits of the event source and usage of the singleton instance hardly can be called "best practice". The infrastructure provides a support for so called **specialized interfaces**. These interfaces are derived from `IServiceEventSourceInterface`.
+Writing events through `ILogger<T>` doesn't allow you to leverage all the benefits of the event source and usage of the singleton instance hardly can be called "best practice". 
+
+The infrastructure provides a support for so called **specialized interfaces**. These interfaces are derived from `IServiceEventSourceInterface`.
 
 ``` csharp
 public interface IApiServiceEventSource : IServiceEventSourceInterface
@@ -174,7 +191,10 @@ When event source `class` implements a specialized interface then during initial
 
 ``` csharp
 [EventSource(Name = "App-Service")]
-internal sealed class ServiceEventSource : EventSource, IServiceEventSource, IServiceEventSourceInterface
+internal sealed class ServiceEventSource 
+    : EventSource, 
+      IServiceEventSource, 
+      IServiceEventSourceInterface
 {
     ...
 }
