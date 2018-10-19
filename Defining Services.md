@@ -17,7 +17,7 @@ new HostBuilder()
     .Run()
 ```
 
-You can configure more than one service using the same `HostBuilder` instance. This is done using multiple calls to `DefineStatefulService(...)` or `DefineStatelessService(...)` methods:
+You can define more than one service using the same `HostBuilder` instance. This is done using multiple calls to `DefineStatefulService(...)` or `DefineStatelessService(...)` methods:
 
 ``` csharp
 new HostBuilder()
