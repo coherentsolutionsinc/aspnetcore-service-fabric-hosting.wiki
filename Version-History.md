@@ -1,3 +1,46 @@
+## Version 1.3.0
+
+### Announcement
+
+The project [wiki](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki) was updated significantly.
+
+### Breaking Changes
+
+The `IServiceEventSource` interface was completely redesigned:
+
+``` csharp
+public interface IServiceEventSource
+{
+    void WriteEvent<T>(
+        ref T eventData)
+        where T : ServiceEventSourceData;
+}
+```
+
+### New
+
+* Support for service's event source (ETW) configuration.
+
+    ``` csharp
+    .DefineStatefulService(
+        serviceBuilder =>
+        {
+            serviceBuilder
+                .SetupEventSource(
+                    eventSourceBuilder =>
+                    {
+                        eventSourceBuilder
+                            .UseImplementation(() => ServiceEventSource.Current);
+                    })
+        })
+    ```
+
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#Configuring-Event-Source) for more details._
+
+* New sample **configuring-custom-event-source** - this sample demonstrates how to use configure custom event source to be used for logging and tracing purposes.
+
+    _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-custom-event-source) for more details._
+
 ## Version 1.2.1
 
 ### Fixed
@@ -32,11 +75,11 @@
 
 * New sample **service-lifecycle-events** is now available to try configuring **delegates** to react on service events.
 
-    _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/service-lifecycle-events) for more details._
+    _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/reacting-on-service-lifecycle-events) for more details._
 
 ### Fixed
 
-* An issue when events written using `ILogger<T>` from **delegate** body weren't redirected into ETW pipeline.
+* An issue when events written using `ILogger<T>` from **delegate** body weren't redirected into ETW.
 
 ## Version 1.1.0
 
@@ -261,7 +304,7 @@
 ### New
 
 * A way to override dependencies container used in **service**, **delegate** and **remoting listener** using `UseDependencies(...)` method.
-* A way to define a **delegate** to execute in service `RunAsync(...)` method ([article][6])
+* A way to define a **delegate** to execute in service `RunAsync(...)` method ([article](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates))
 
 ## Version 0.8.2-alpha
 
@@ -310,10 +353,4 @@
 
 ### Announcement
 
-* The initial release. 
-
-[4]: https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
-[5]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/issues/30
-[6]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates
-[7]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-multiple-services
-[8]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#defining-a-remoting-listener
+* The initial release.

@@ -1,12 +1,11 @@
-All _block builders_ in **CoherentSolutions.Extensions.Hosting.ServiceFabric** project share the naming convention to express configuration methods behavior.
+All builders in **CoherentSolutions.Extensions.Hosting.ServiceFabric** project follows the same naming convention. This convention defines both naming standards and execution expectations.
 
 ## Use*(...) methods
 
-This family of methods is used to **set** custom values to be used by _block builder_. All subsequent calls **override** previously set value. 
+This family of methods is used to **set** values used by builders. All subsequent calls **override** previously set value. 
 
 ``` csharp
-// Example: Set custom WebHostBuilder factory function to be used
-//          by **aspnetcore listener** when creating WebHostBuilder instance.
+// Example: Set IWebHostBuilder factory function to use when configuring IWebHost.
 
 ...
 
@@ -23,10 +22,10 @@ This family of methods is used to **set** custom values to be used by _block bui
 
 ## Configure*(...) Methods
 
-This family of methods is used to enqueue enqueue configuration action into _builder's_ pipeline. All calls **do** stack.
+This family of methods is used to **add** configuration action to builder's pipeline. All calls **do** stack.
 
 ``` csharp
-// Example: Configure two actions to be called to configure WebHostBuilder.
+// Example: Configure two actions to be executed during IWebHost configuration.
 
 ...
 
@@ -38,8 +37,7 @@ This family of methods is used to enqueue enqueue configuration action into _bui
             .ConfigureWebHost(builder => { ... }) // <-- this action will be called second
     });
 
-// The equivalent configuration can be achieved using single
-// call to ConfigureWebHost.
+// The equivalent configuration can be achieved using single call to ConfigureWebHost.
 
 .DefineAspNetCoreListener(
     listenerBuilder =>
@@ -55,12 +53,35 @@ This family of methods is used to enqueue enqueue configuration action into _bui
 ...
 ```
 
-## Define*(...) Methods
+## Setup*(...) Methods
 
-This family of methods is used to define new _building blocks_. Every call creates **new** _building block_.
+This family of methods is used to **configure** builder's components. All subsequent calls **override** previous configuration. 
 
 ``` csharp
-// Example: Defining two aspnetcore listeners.
+// Example: Reconfiguring event source component.
+
+...
+
+new HostBuilder()
+    .DefineStatefulService(
+        serviceBuilder =>
+        {
+            serviceBuilder
+                .SetupEventSource(
+                    eventSourceBuilder => { ... })
+        })
+    .Build()
+    .Run();
+
+...
+```
+
+## Define*(...) Methods
+
+This family of methods is used to **create new** building blocks. Every call creates **new** building block.
+
+``` csharp
+// Example: Configure two ASP.NET Core listeners
 
 ...
 
@@ -69,9 +90,9 @@ new HostBuilder()
         serviceBuilder =>
         {
             serviceBuilder
-                .DefineAspNetCoreListener( // <-- Create new listener for 'endpoint1'
+                .DefineAspNetCoreListener( // <-- Create a new listener for 'endpoint1'
                     listenerBuilder => { ... })
-                .DefineAspNetCoreListener( // <-- Create new listener for 'endpoint2'
+                .DefineAspNetCoreListener( // <-- Create a new listener for 'endpoint2'
                     listenerBuilder => { ... });
         })
 

@@ -1,10 +1,12 @@
-All _building blocks_ have integration with the **Microsoft.Extensions.Logging**. This is done using custom implementation of `ILoggerProvider` class. All entries written using `ILogger<TCategory>` are redirected to ETW pipeline with **(application type name).(service type name)** event source.
+Because not all services components are necessary aware of the exact execution environment ex. the ASP.NET controller can be in a shared assembly that could be used in Service Fabric project as well as in the other ASP.NET projects the **CoherentSolutions.Extensions.Hosting.ServiceFabric** has integration with **Microsoft.Extensions.Logging** that is able to redirect all events written using `ILogger<T>` interface to event source (ETW).
 
-## Configuration
+All services with no exception has event source - by default it is self-descriptive event source created at runtime with **(application type name).(service type name)** name. 
 
-The logging should be enabled by _building block_ basis (this configuration **doesn't** flow between levels). In order to enable logging the one should call `UseLoggerOptions(...)` method on the _building block_ and provide implementation of `IServiceHostLoggerOptions` with `IServiceHostLoggerOptions.LogLevel` different from `None`.
+_This can be customized by [configuring event source](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Services#Reconfiguring-service-s-Event-Source)_
 
-**IServiceHostLoggerOptions.cs**
+## Configuring logging redirection
+
+The log redirection is **disabled** by default and should be enabled manually. You can enable log redirection for endpoints, event handlers and background jobs. This can be done using `UseLoggerOptions(...)` method by passing in a factory function that returns an instance of `IServiceHostLoggerOptions` with `IServiceHostLoggerOptions.LogLevel` different from `None`.
 
 ``` csharp
 public interface IServiceHostLoggerOptions
@@ -26,11 +28,7 @@ public interface IServiceHostLoggerOptions
 }
 ```
 
-**Program.cs**
-
 ``` csharp
-// Example: Configuring logging for Delegate, AspNetCoreListener and RemotingListener.
-
 new HostBuilder()
     .DefineStatefulServiceHost(
         serviceBuilder =>
@@ -59,23 +57,32 @@ new HostBuilder()
 
 Infrastructure provide an implementation of `IServiceHostListenerLoggerOptions` in form of `ServiceHostListenerLoggerOptions`. The implementation has the following defaults: `LogLevel = LogLevel.Information`, `IncludeMetadata = true` and `IncludeExceptionStackTrace = true`.
 
-The events are written using existing `ILogger` API. In order to provide more information and be more specific the executing code can specify both `EventName` and `EventCategory`. The `EventCategory` is automatically set when `ILogger<T>` is obtained while `EventName` should be set explicitly using `EventId` structure.
+## Writing events using ILogger<T>
+
+The events are written using existing `ILogger<T>` API. The `EventCategory` is automatically set when `ILogger<T>` is obtained while `EventName` (if required) should be set explicitly using `EventId` structure.
 
 ``` csharp
-// Example: Writing an "My message" event with "My Event" event name that falls into "Startup" event category.
-
 var logger = context.RequestServices.GetService<ILogger<Startup>>();
 
 logger.LogInformation(new EventId(-1 /* This value is ignored */, "My Event"), "My Message");
 ```
 
-## Output
+The `Id` is ignored because in case when underlying event source is self-descriptive then `Id` is ignored by the ETW infrastructure (see Vance Morrison [comment](https://blogs.msdn.microsoft.com/vancem/2015/10/02/dynamically-defined-events-in-eventsource-v4-6/#comment-6933) and in case when underlying event source was [reconfigured](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Services#Configuring-Event-Source)) then what events are written is decided by the underlying implementation.
 
-All events entries written to ETW pipeline has common structure (the only different is the free form data in `Payload` section).
+Because there are no one to one mapping between [LogLevel](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.loglevel?view=aspnetcore-2.1) used by `ILogger<T>` and [EventLevel](https://docs.microsoft.com/en-us/dotnet/api/system.diagnostics.tracing.eventlevel?view=netframework-4.7.2) the infrastructure use the following mapping:
 
-**Common**
+| EventLevel | LogLevel |
+--- | ---
+| Critical | Critical |
+| Error | Error |
+| Warning | Warning |
+| Information | Informational |
+| Verbose | Trace, Debug |
+| LogAlways | - |
 
-``` json5 
+The structure of event entry depends on whether event source was or wasn't reconfigured. In case when default implementation is used then all entries have common structure:
+
+``` javascript 
 {
   "Timestamp": "2018-06-11T12:48:27.5708317+03:00",
   "ProviderName": "AppType.StatefulServiceType", // Name of the event source (application type name).(service type name)
@@ -105,8 +112,4 @@ All events entries written to ETW pipeline has common structure (the only differ
 }
 ```
 
-It is worth mentioning that `Id` and `Message` fields of the event structure aren't supported when using self-descriptive events in ETW. Please see Vance Morrison [comment](https://blogs.msdn.microsoft.com/vancem/2015/10/02/dynamically-defined-events-in-eventsource-v4-6/#comment-6933).
-
-**Listener specific**
-
-When events are written from **listener** the event `Payload` contains additional field - `EndpointName` that is set to endpoint resource name represented by **listener**.
+Depending on the source of events the `Payload` can have additional fields ex. if events are written by ASP.NET Core listener then `Payload` will have additional `EndpointName` field.

@@ -1,8 +1,5 @@
-Delegate (or **delegate** building block) represents an action that is invoked on service event. The delegate is defined using `DefineDelegate(...)` method. This method accepts configuration action where all delegate configuration is done.
-
+The **delegate** building block represents an action that is invoked on service event. The delegate is defined using `DefineDelegate(...)` method:
 ``` csharp
-// Example: Defining a delegate.
-
 new HostBuilder()
     .DefineStatefulService(
         serviceBuilder => 
@@ -13,29 +10,9 @@ new HostBuilder()
     .Run()
 ```
 
-Delegate configuration is done using `delegateBuilder`. This builder has predefined set of defaults and allows to override and configure all the aspects of delegate execution.
+## Setting event to react on
 
-## UseEvent()
-
-Configures a service event when delegate is invoked (default: `StatefulServiceLifecycleEvent.OnRun` for **stateful service** and `StatelessServiceLifecycleEvent.OnRun` for **stateless service**).
-
-``` csharp
-// Example: Configuring delegate's service event.
-
-...
-
-.DefineDelegate(
-    delegateBuilder => 
-    {
-        delegateBuilder.UseEvent(/* event */);
-    })
-
-...
-``` 
-
-Different service types has different service events. The values accepted by `UseEvent(...)` depends on the type of service being configured.
-
-When configuring **stateful service** the `UseEvent(...)` accepts values of `StatefulServiceLifecycleEvent` enumeration.
+There are multiple events available when configuring delegate for stateful service:
 
 ``` csharp
 [Flags]
@@ -85,7 +62,7 @@ public enum StatefulServiceLifecycleEvent
 }
 ```
 
-When configuring **stateless service** the `UseEvent(...)` accepts values of `StatelessServiceLifecycleEvent` enumeration.
+... or stateless services:
 
 ``` csharp
 [Flags]
@@ -111,11 +88,46 @@ public enum StatelessServiceLifecycleEvent
 }
 ```
 
-Every delegate can be configured to run on multiple service events.
+The event to react on is configured using `UseEvent(...)` method. The default event is `StatefulServiceLifecycleEvent.OnRun` when configuring stateful service and `StatelessServiceLifecycleEvent.OnRun` when configuring stateless service. These events are triggered inside the `RunAsync` methods of [StatefulService.RunAsync](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.runtime.statefulservicebase.runasync?view=azure-dotnet#Microsoft_ServiceFabric_Services_Runtime_StatefulServiceBase_RunAsync_System_Threading_CancellationToken_) / [StatelessService.RunAsync](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.runtime.statelessservice.runasync?view=azure-dotnet#Microsoft_ServiceFabric_Services_Runtime_StatelessService_RunAsync_System_Threading_CancellationToken_).
+
+> **Information**
+>
+> _The background jobs are configured as a reaction on `StatefulServiceLifecycleEvent.OnRun` or `StatelessServiceLifecycleEvent.OnRun` events_.
 
 ``` csharp
-// Example: Configuring a delegate to run on multiple service events: OnRun and OnShutdown.
+...
 
+.DefineDelegate(
+    delegateBuilder => 
+    {
+        delegateBuilder.UseEvent(/* event */);
+    })
+
+...
+``` 
+
+You also can configure multiple delegates to react on the same event:
+
+``` csharp
+...
+
+.DefineDelegate(
+    delegateBuilder => 
+    {
+        delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnRun);
+    })
+.DefineDelegate(
+    delegateBuilder => 
+    {
+        delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnRun);
+    })
+
+...
+``` 
+
+... or you can configure the same delegate to react on multiple events:
+
+``` csharp
 ...
 
 .DefineDelegate(
@@ -128,120 +140,119 @@ Every delegate can be configured to run on multiple service events.
 ...
 ``` 
 
-Detailed information about service event can be obtained using invocation context. The type of the invocation context depends on the service type: it is `IStatefulServiceDelegateInvocationContext` for **stateful service** and `IStatelessServiceDelegateInvocationContext` for **stateless service**.
+The detailed information about event can be obtained using invocation context. The type of the invocation context depends on the service type: it is `IStatefulServiceDelegateInvocationContext` for stateful service and `IStatelessServiceDelegateInvocationContext` for stateless service.
 
-In addition to information provided by invocation context each service event itself can has a payload.
+Invocation context has the information about the event and in some cases it can include additional payload about the event.
 
-### Events with payload (Stateful Service)
+### Additional event payloads (Stateful Service)
 
-* OnChangeRole
+#### OnChangeRole
 
-    _Context_
-
-    ``` csharp
-    public interface IStatefulServiceDelegateInvocationContextOnChangeRole
-    {
-        IStatefulServiceEventPayloadOnChangeRole Payload { get; }
-    }
-    ```
-
-    _Payload_
-
-    ``` csharp
-    public interface IStatefulServiceEventPayloadOnChangeRole
-    {
-        ReplicaRole NewRole { get; }
-    }
-    ```
-
-* OnShutdown
-
-    _Context_
-
-    ``` csharp
-    public interface IStatefulServiceDelegateInvocationContextOnShutdown
-    {
-        IStatefulServiceEventPayloadOnShutdown Payload { get; }
-    }
-    ```
-
-    _Payload_
-
-    ``` csharp
-    public interface IStatefulServiceEventPayloadOnShutdown
-    {
-        // **true** indicates abnormal termination.
-        bool IsAborting { get; }
-    }
-    ```
-
-* OnDataLoss
-
-    _Context_
-
-    ``` csharp
-    public interface IStatefulServiceDelegateInvocationContextOnDataLoss
-    {
-        IStatefulServiceEventPayloadOnDataLoss Payload { get; }
-    }
-    ```
-
-    _Payload_
-
-    ``` csharp
-    public interface IStatefulServiceEventPayloadOnDataLoss
-    {
-        IStatefulServiceRestoreContext RestoreContext { get; }
-    }
-
-    // Allows to perform replica state restore from the backup. 
-    // 
-    // Please see the official documentation for more explanation:
-    // https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-backup-restore
-    //
-    // **WARNING**: If RestoreAsync completed successfully then underlying service will automatically
-    //              report successful state restoration.
-    public interface IStatefulServiceRestoreContext
-    {
-        Task RestoreAsync(
-            RestoreDescription restoreDescription);
-
-        Task RestoreAsync(
-            RestoreDescription restoreDescription,
-            CancellationToken cancellationToken);
-    }
-    ```
-
-### Events with payload (Stateless Service)
-
-* OnShutdown
-
-    _Context_
-
-    ``` csharp
-    public interface IStatelessServiceDelegateInvocationContextOnShutdown
-    {
-        IStatelessServiceEventPayloadOnShutdown Payload { get; }
-    }
-    ```
-
-    _Payload_
-
-    ``` csharp
-    public interface IStatelessServiceEventPayloadOnShutdown
-    {
-        // **true** indicates abnormal termination.
-        bool IsAborting { get; }
-    }
-    ```
-
-## UseDelegate(...)
-
-Configures a delegate to be executed on the service event (default: **none**)
+_Context_
 
 ``` csharp
-// Example: Configuring a parameterless delegate to executed on default service event.
+public interface IStatefulServiceDelegateInvocationContextOnChangeRole
+{
+    IStatefulServiceEventPayloadOnChangeRole Payload { get; }
+}
+```
 
+_Payload_
+
+``` csharp
+public interface IStatefulServiceEventPayloadOnChangeRole
+{
+    ReplicaRole NewRole { get; }
+}
+```
+
+#### OnShutdown
+
+_Context_
+
+``` csharp
+public interface IStatefulServiceDelegateInvocationContextOnShutdown
+{
+    IStatefulServiceEventPayloadOnShutdown Payload { get; }
+}
+```
+
+_Payload_
+
+``` csharp
+public interface IStatefulServiceEventPayloadOnShutdown
+{
+    // **true** indicates abnormal termination.
+    bool IsAborting { get; }
+}
+```
+
+#### OnDataLoss
+
+_Context_
+
+``` csharp
+public interface IStatefulServiceDelegateInvocationContextOnDataLoss
+{
+    IStatefulServiceEventPayloadOnDataLoss Payload { get; }
+}
+```
+
+_Payload_
+
+``` csharp
+public interface IStatefulServiceEventPayloadOnDataLoss
+{
+    IStatefulServiceRestoreContext RestoreContext { get; }
+}
+
+// Allows to perform replica state restore from the backup. 
+// 
+// Please see the official documentation for more explanation:
+// https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-backup-restore
+public interface IStatefulServiceRestoreContext
+{
+    Task RestoreAsync(
+        RestoreDescription restoreDescription);
+
+    Task RestoreAsync(
+        RestoreDescription restoreDescription,
+        CancellationToken cancellationToken);
+}
+```
+
+> **Warning**
+>
+> _If `RestoreAsync` completed successfully then underlying service will automatically report successful state restoration._
+
+### Additional event payloads (Stateless Service)
+
+#### OnShutdown
+
+_Context_
+
+``` csharp
+public interface IStatelessServiceDelegateInvocationContextOnShutdown
+{
+    IStatelessServiceEventPayloadOnShutdown Payload { get; }
+}
+```
+
+_Payload_
+
+``` csharp
+public interface IStatelessServiceEventPayloadOnShutdown
+{
+    // **true** indicates abnormal termination.
+    bool IsAborting { get; }
+}
+```
+
+## Setting action to execute
+
+The action executed on the event is configured using `UseDelegate(...)` method:
+
+``` csharp
 ...
 
 .DefineDelegate(
@@ -253,14 +264,15 @@ Configures a delegate to be executed on the service event (default: **none**)
 ...
 ``` 
 
-`UseDelegate(...)` can accept both synchronous i.e. `Action<...>` and asynchronous `Func<..., Task>` delegates (**async / await** usage is **allowed**) with up to fifteen parameters. All delegates whose return type is different from `Task` or `Task<>` are considered synchronous and their return values are ignored. 
+This method can accept both synchronous i.e. `Action<...>` and asynchronous `Func<..., Task>` actions with up to fifteen parameters. 
 
-All delegate parameters are automatically populated using [dependency injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection). 
+> **Information**
+>
+> _All actions whose return type is different from `Task` or `Task<>` are considered synchronous and their return values are **ignored**._
+
+Action parameters are automatically populated using [dependency injection](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection):
 
 ``` csharp
-// Example: Configuring delegate with parameters 
-//          to be resolved using dependency injection.
-
 ...
 
 .DefineDelegate(
@@ -273,14 +285,9 @@ All delegate parameters are automatically populated using [dependency injection]
 ...
 ```
 
-Asynchronous delegates can require caller's `CancellationToken`. The `CancellationToken` can be obtained by adding `CancellationToken` parameter to delegate.
+Asynchronous actions can require caller's `CancellationToken`. The `CancellationToken` can be obtained by adding additional `CancellationToken` to action's parameter list.
 
 ``` csharp
-// Example: Obtaining CancellationToken in asynchronous delegate.
-//
-// **WARNING**: Payload injection is safe to use only when delegate
-//              is configured to  
-
 ...
 
 .DefineDelegate(
@@ -296,13 +303,11 @@ Asynchronous delegates can require caller's `CancellationToken`. The `Cancellati
 
 In addition to `CancellationToken`, `UseDelegate(...)` supports direct injection of the event payload.
 
-``` csharp
-// Example: Obtaining event payload as delegate parameter.
-//
-// **WARNING**: If delegate is configured to execute on multiple service event then
-//              direct payload injection will result in dependency injection error 
-//              (because each payload is available only in scope of specific service event)
+> **Warning**
+>
+> _If delegate is configured to execute on multiple service event then direct payload injection will result in dependency injection error (because each payload is available only in scope of specific service event)_
 
+``` csharp
 ...
 
 .DefineDelegate(
