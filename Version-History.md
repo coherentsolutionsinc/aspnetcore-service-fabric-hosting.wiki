@@ -2,20 +2,20 @@
 
 ### Announcement
 
-The project [wiki](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki) was updated significantly.
+* The project [wiki](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki) was updated significantly.
 
 ### Breaking Changes
 
-The `IServiceEventSource` interface was completely redesigned:
+* The `IServiceEventSource` interface was completely redesigned:
 
-``` csharp
-public interface IServiceEventSource
-{
-    void WriteEvent<T>(
-        ref T eventData)
-        where T : ServiceEventSourceData;
-}
-```
+    ``` csharp
+    public interface IServiceEventSource
+    {
+        void WriteEvent<T>(
+            ref T eventData)
+            where T : ServiceEventSourceData;
+    }
+    ```
 
 ### New
 
