@@ -4,7 +4,7 @@ Here you can find technical information, tutorials and sample applications.
 
 ## About
 
-**CoherentSolutions.Extensions.Hosting.ServiceFabric** is an extension to existing [HostBuilder][1]. The idea is to simplify configuration of [Reliable Services][11] by removing unnecessary code, improving separation of concerns. 
+**CoherentSolutions.Extensions.Hosting.ServiceFabric** is an extension to existing [HostBuilder][1]. The idea is to simplify configuration of [Reliable Services][11] by removing unnecessary code and improving separation of concerns. 
 
 ## Getting Started
 
