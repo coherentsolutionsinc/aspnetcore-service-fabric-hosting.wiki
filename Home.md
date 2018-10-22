@@ -8,9 +8,9 @@ Here you can find technical information, tutorials and sample applications.
 
 ## Getting Started
 
-* [Defining Services][3] - this document describes how to configure services, event handlers, background jobs and endpoints.
-    * [Defining Delegates][4] - this document section describes how to configure event handlers and background jobs.
-    * [Defining Listeners][5] - this document section describes how to configure endpoints.
+* [Defining Services][3] - this page describes how to configure services, event handlers, background jobs and endpoints.
+    * [Defining Delegates][4] - this page describes how to configure event handlers and background jobs.
+    * [Defining Listeners][5] - this page describes how to configure endpoints.
 
 ## Understanding the Project
 
