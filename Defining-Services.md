@@ -194,7 +194,7 @@ When event source `class` implements a specialized interface then during initial
 internal sealed class ServiceEventSource 
     : EventSource, 
       IServiceEventSource, 
-      IServiceEventSourceInterface
+      IApiServiceEventSource
 {
     ...
 }
