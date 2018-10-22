@@ -2,15 +2,15 @@
 
 * **GENERAL**
 * [**Home**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki)
-* [**Version History**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Version-History)
+* [**Version History**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/version-history)
 * **GETTING STARTED**
-  * [**Defining Service**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services)
-    * [**Defining Delegates**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-delegates)
-    * [**Defining Listeners**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-listeners)
+  * [**Defining Service**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-services)
+    * [**Defining Delegates**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-delegates)
+    * [**Defining Listeners**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-listeners)
 * **UNDERSTANDING THE PROJECT**
-  * [**Naming**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming)
-  * [**Understanding Logging**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging)
-  * [**Understanding Dependency Injection**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection)
+  * [**Naming**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/naming)
+  * [**Understanding Logging**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/understanding-logging)
+  * [**Understanding Dependency Injection**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/understanding-dependency-injection)
 * **SAMPLES**
   * [**Configuring Service**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-service)
   * [**Configuring Multiple Services**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-multiple-services)

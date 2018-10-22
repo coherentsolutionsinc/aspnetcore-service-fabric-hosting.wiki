@@ -27,12 +27,12 @@ Here you can find technical information, tutorials and sample applications.
 * [Reacting On Service Lifecycle Events][12] - this sample demonstrates how to configure event handlers to react on service lifecycle events.
 
 [1]:  https://docs.microsoft.com/en-us/aspnet/core/fundamentals/host/generic-host?view=aspnetcore-2.1
-[2]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Naming
-[3]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services
-[4]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-delegates
-[5]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#defining-listeners
-[6]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging
-[7]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection
+[2]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/naming
+[3]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-services
+[4]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-delegates
+[5]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-listeners
+[6]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/understanding-logging
+[7]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/understanding-dependency-injection
 [8]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-service
 [9]:  https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-multiple-services
 [10]: https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/using-hierarchical-dependency-registration
