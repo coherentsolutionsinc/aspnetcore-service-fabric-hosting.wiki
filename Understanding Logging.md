@@ -51,6 +51,12 @@ new HostBuilder()
                     {
                         listenerBuilder
                             .UseLoggerOptions(() => { ... });
+                    })
+                .DefineGenericListener(
+                    listenerBuilder =>
+                    {
+                        listenerBuilder
+                            .UseLoggerOptions(() => { ... });
                     });
         });
 ```

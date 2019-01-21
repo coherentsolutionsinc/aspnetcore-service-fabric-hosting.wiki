@@ -1,4 +1,4 @@
-The AspNetCoreListener listener is defined using `DefineAspNetCoreListener(...)` method:
+The ASP.NET Core listener is defined using `DefineAspNetCoreListener(...)` method:
 
 ``` csharp
 new HostBuilder()
@@ -11,7 +11,7 @@ new HostBuilder()
     .Run()
 ```
 
-The RemotingListener is defined using `DefineRemotingListener(...)` method:
+The Remoting listener is defined using `DefineRemotingListener(...)` method:
 
 ``` csharp
 new HostBuilder()
@@ -24,7 +24,20 @@ new HostBuilder()
     .Run()
 ```
 
-You can define multiple AspNetCoreListeners and RemotingListeners. This is done using multiple calls to `DefineAspNetCoreListener(...)` and `DefineRemotingListener(...)` methods:
+The Generic listener is defined using `DefineGenericListener(...)` method:
+
+``` csharp
+new HostBuilder()
+    .DefineStatefulService(
+        serviceBuilder => 
+        { 
+            serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
+        })
+    .Build()
+    .Run()
+```
+
+You can define multiple listeners of any type. This is done using multiple calls to `DefineAspNetCoreListener(...)`, `DefineRemotingListener(...)` or `DefineGenericListener(...)` methods:
 
 ``` csharp
 new HostBuilder()
@@ -32,7 +45,11 @@ new HostBuilder()
         serviceBuilder => 
         { 
             serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
+            serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
             serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
+            serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
+            serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
+            serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
         })
     .Build()
     .Run()
@@ -40,7 +57,7 @@ new HostBuilder()
 
 ## Linking endpoint configuration to endpoint declaration
 
-No matter whether you are defining AspNetCoreListener or RemotingListener. The listener configuration **has to be** linked to the one of the endpoints declared in `ServiceManifest.xml`. 
+All listeners **has to be** linked to the one of the endpoints declared in `ServiceManifest.xml`. 
 
 ``` xml
 <ServiceManifest Name="ServicePkg" Version="1.0.0">
@@ -58,7 +75,7 @@ The linkage is done using `UseEndpoint(...)` method:
 ``` csharp
 ...
 
-.DefineAspNetCoreListener(
+.Define<any listener>Listener(
     listenerBuilder => 
     {
         // The value matches the @Name in ServiceManifest.xml
@@ -70,9 +87,9 @@ The linkage is done using `UseEndpoint(...)` method:
 
 > **Warning**
 >
-> _Linking to endpoint also automatically instructs infrastructure to consume configuration of the endpoint declared in  `ServiceManifest.xml`. This sets the name of the `ICommunicationListener` to the name of the endpoint._
+> _Linking to endpoint also automatically instructs infrastructure to consume configuration of the endpoint declared in `ServiceManifest.xml`. This sets the name of the `ICommunicationListener` to the name of the endpoint._
 
-## Configuring AspNetCoreListener
+## Configuring ASP.NET Core listener
 
 The configuration starts using `DefineAspNetCoreListener(...)` method:
 
@@ -165,7 +182,7 @@ UseKestrel | Calls to `UseKestrel` are overridden by usage of `listenerBuilder.U
 UseHttpSys | Calls to `UseHttpSys` are overridden by usage of `listenerBuilder.UseKestrel()` or `listenerBuilder.UseHttpSys()`.
 UseServiceFabricIntegration | Calls to `UseServiceFabricIntegration` are overridden by usage`listenerBuilder.UseUniqueServiceUrlIntegration()` or `listenerBuilder.UseReverseProxyIntegration()`.
 
-## Configuring RemotingListener
+## Configuring Remoting listener
 
 The configuration starts using `DefineRemotingListener(...)` method:
 
@@ -312,3 +329,48 @@ The implementation is configured using `UseImplementation<TImplementation>(...)`
 > **Information**
 >
 > _When `IServiceRemotingMessageSerializationProvider` is configured 'as type' all its parameters are automatically resolved using dependency injection._ 
+
+## Configuring Generic listener
+
+The configuration starts using `DefineGenericListener(...)` method:
+
+``` csharp
+new HostBuilder()
+    .DefineStatefulService(
+        serviceBuilder => 
+        { 
+            serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
+        })
+    .Build()
+    .Run()
+```
+
+### Configuring ICommunicationListener factory
+
+You can configure what implementation of [ICommunicationListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.runtime.icommunicationlistener?view=azure-dotnet) will be used by the infrastructure when creating [ServiceInstanceListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.runtime.serviceinstancelistener?view=azure-dotnet) or [ServiceReplicaListener](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.communication.runtime.servicereplicalistener?view=azure-dotnet).
+
+This is done by specifying a `ICommunicationListener` factory function:
+
+``` csharp
+...
+
+.DefineStatefulService(
+    serviceBuilder => 
+    { 
+        serviceBuilder.DefineGenericListener(
+            listenerBuilder => 
+            { 
+                listener.UseCommunicationListener(
+                    (context, name, provider) => 
+                    {
+                        return /*ICommunicationListener*/;
+                    }
+                )
+            });
+    })
+.Build()
+
+...
+```
+
+The factory function receives an instance of `ServiceContext` in `context`, name of the endpoint specified in `UseEndpoint(...)` in `name` and instance of `IServiceProvider` in `provider` that has access to all **listener** level dependencies.

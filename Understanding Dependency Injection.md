@@ -1,20 +1,20 @@
 ## Hierarchical Dependencies Registration
 
-All service components are organized in the hierarchy with dependency injection levels where lower level receives all dependency registrations done on the higher level (except ones that were explicitly overridden on lower level).
+All service components are organized in the hierarchy. Each hierarchy level has access to all own registered dependencies as well as to all dependencies registered on the higher level.
 
 * **host** - all dependencies registered on `HostBuilder`.
-    * **service** - all dependencies registered inside `DefineStatefulService(...)` or `DefineStatelessService(...)` method.
-        * **event source** - all dependencies registered inside `SetupEventSource(...)` method.
-        * **delegate** - all dependencies registered inside `DefineDelegate(...)` method.
-        * **listener** - all dependencies registered inside `DefileAspNetCoreListener(...)` or `DefineRemotingListener(...)` method.
+    * **service** - all dependencies registered inside `DefineStatefulService(...)` or `DefineStatelessService(...)` method and above.
+        * **event source** - all dependencies registered inside `SetupEventSource(...)` method and above
+        * **delegate** - all dependencies registered inside `DefineDelegate(...)` method and above
+        * **listener** - all dependencies registered inside `DefileAspNetCoreListener(...)`, `DefineRemotingListener(...)` or `DefineGenericListener(...)` method and above.
 
-This hierarchy allows us to register a dependency on **host** level and consume it on **delegate** level. This is called **Hierarchical Dependencies Registration**.
+This structure allows registration of shared dependencies on the higher level and their propagation to lower levels. This is called **Hierarchical Dependencies Registration**.
 
-Imagine the following example.
+Imagine the following example:
 
-You want to create a stateful service with two endpoints (ASP.NET Core and Remoting) and configure and background job. All these components should have access to shared singleton instance of the `ISingletonService` and have a separate instances of `IScopedService` and `ITransientService`.
+You want to create a stateful service with two endpoints (ASP.NET Core and Remoting) and configure a background job. All these components should have access to same singleton instance of the `ISingletonService` and have a separate instances of `IScopedService` and `ITransientService`.
 
-Here is how it can be implemented manually.
+Here is how this can be implemented it without **Hierarchical Dependencies Registration**:
 
 ``` csharp
 var singleton = new SingletonService();
@@ -71,9 +71,9 @@ new HostBuilder()
     .Build();
 ```
 
-This works unless implementation of `ISingletonService` has dependencies. Imaging that is depends on the `IConfiguration` configured by `HostBuilder`. In this case we aren't able to create instance of `ISingletonService` in advance.
+While this implementation has a lot of duplications it still works. But what if implementation of `ISingletonService` has dependencies? Imaging the implementation of `ISingletonService` depends on the `IConfiguration` or `IHostedEnvironment` services configured by `HostBuilder`. In this case we can't instantiate `ISingletonService` as before.
 
-Let's see how both of these cases can be implemented using hierarchy dependencies registration.
+Let's see how this can be implement with **Hierarchical Dependencies Registration**:
 
 ``` csharp
 new HostBuilder()
@@ -97,10 +97,10 @@ new HostBuilder()
 
 That's it.
 
-The important points about hierarchical dependencies registration are:
+Here are important internal details about **Hierarchical Dependencies Registration**:
 
-1. All components have own dependency injection container. The singleton services are **proxied** while scoped and transient services are **re-registered**. 
-2. Dependency registration isn't proxied or re-registered if the same dependency is registered on the lower level:
+1. All components have own dependency injection container. The `singleton` services are **proxied** while `scoped` and `transient` services are **re-registered**. 
+2. Dependency registration isn't **proxied** or **re-registered** if same dependency is registered on the lower level:
     ``` csharp
     new HostBuilder()
         .ConfigureServices( 
@@ -122,7 +122,7 @@ The important points about hierarchical dependencies registration are:
                 })
         .Build();
     ```
-3. The dependencies of the following types aren't proxied or re-registered:
+3. The dependencies of the following types aren't **proxied** or **re-registered**:
     * `IHostedService`
 
 ## Built-in dependencies
@@ -195,9 +195,9 @@ These dependencies are specific to stateless service:
 
 ### Listener
 
-These dependencies are accessible in both ASP.NET Core and Remoting listeners:
+These dependencies are accessible in all listeners:
 
-* `IServiceEventSource` (and all [specialized interfaces](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Services#Specialized-Interfaces))
+* `IServiceEventSource` (and all [specialized interfaces](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#Specialized-Interfaces))
 
     ``` csharp
     public interface IServiceEventSource
@@ -216,7 +216,7 @@ These dependencies are accessible in both ASP.NET Core and Remoting listeners:
     }
     ```
 
-These services are specific to ASP.NET Core endpoints:
+These services are specific to ASP.NET Core listeners:
 
 * `IServiceHostAspNetCoreListenerInformation`
 
@@ -235,6 +235,16 @@ These services are specific to Remoting listeners:
 
     ``` csharp
     public interface IServiceHostRemotingListenerInformation : IServiceHostListenerInformation
+    {
+    }
+    ```
+
+These services are specific to Generic listeners:
+
+* `IServiceHostGenericListenerInformation`
+
+    ``` csharp
+    public interface IServiceHostGenericListenerInformation : IServiceHostListenerInformation
     {
     }
     ```

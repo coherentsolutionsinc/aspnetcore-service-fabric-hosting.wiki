@@ -22,6 +22,8 @@ You can define more than one service using the same `HostBuilder` instance. This
 ``` csharp
 new HostBuilder()
     .DefineStatefulService(serviceBuilder => { ... })
+    .DefineStatefulService(serviceBuilder => { ... })
+    .DefineStatelessService(serviceBuilder => { ... })
     .DefineStatelessService(serviceBuilder => { ... })
     .Build()
     .Run()
@@ -33,7 +35,7 @@ new HostBuilder()
 
 ## Linking service configuration to service declaration
 
-No matter whether you are defining stateful or stateless service the service configuration **has to be** linked to the one of the service types declared in `ServiceManifest.xml`. 
+All services **has to be** linked to the one of the service types declared in `ServiceManifest.xml`. 
 
 ``` xml
 <ServiceManifest Name="ServicePkg" Version="1.0.0">
@@ -176,9 +178,7 @@ This implementation has two events defined: `ServiceMessage` and `GetValueMethod
 
 ### Specialized Interfaces
 
-Writing events through `ILogger<T>` doesn't allow you to leverage all the benefits of the event source and usage of the singleton instance hardly can be called "best practice". 
-
-The infrastructure provides a support for so called **specialized interfaces**. These interfaces are derived from `IServiceEventSourceInterface`.
+Writing events through `ILogger<T>` doesn't allow you to leverage all the benefits of the `EventSource` implementation. Thus infrastructure provides support for so called **specialized interfaces**. These interfaces are derived from `IServiceEventSourceInterface` interface and allow you to setup a logging API surface for particular use cases.
 
 ``` csharp
 public interface IApiServiceEventSource : IServiceEventSourceInterface
@@ -200,7 +200,7 @@ internal sealed class ServiceEventSource
 }
 ```
 
-Usage of specialized interfaces allows to hide the implementation behind the specifically designed interface and leverage benefits of interface segregation, usage of event sourcing, etc.
+Usage of specialized interfaces allows to hide the implementation behind the specifically designed interface and leverage benefits of interface segregation and usage of `EventSource`'s methods.
 
 ## Defining Delegates
 

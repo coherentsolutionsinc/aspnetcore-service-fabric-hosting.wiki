@@ -1,3 +1,35 @@
+## Version 1.4.0
+
+### New
+
+* Support custom `ICommunicationListener` configuration.
+
+    ``` csharp
+    private static void Main(string[] args)
+    {
+        new HostBuilder()
+            .DefineStatefulService(
+                serviceBuilder =>
+                {
+                    serviceBuilder
+                        .DefineGenericListener(...)
+                            listenerBuilder =>
+                            {
+                                listenerBuilder
+                                    .UseCommunicationListener(
+                                        (context, name, provider) =>
+                                        {
+                                            return /* ICommunicationListener */;
+                                        })
+                            });
+                })
+            .Build()
+            .Run();
+    }
+    ```
+
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#Configuring-Event-Source) for more details._
+
 ## Version 1.3.0
 
 ### Announcement
