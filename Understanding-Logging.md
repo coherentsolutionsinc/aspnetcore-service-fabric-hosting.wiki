@@ -73,7 +73,7 @@ var logger = context.RequestServices.GetService<ILogger<Startup>>();
 logger.LogInformation(new EventId(-1 /* This value is ignored */, "My Event"), "My Message");
 ```
 
-The `Id` is ignored because in case when underlying event source is self-descriptive then `Id` is ignored by the ETW infrastructure (see Vance Morrison [comment](https://blogs.msdn.microsoft.com/vancem/2015/10/02/dynamically-defined-events-in-eventsource-v4-6/#comment-6933) and in case when underlying event source was [reconfigured](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Services#Configuring-Event-Source)) then what events are written is decided by the underlying implementation.
+The `Id` is ignored because in case when underlying event source is self-descriptive then `Id` is ignored by the ETW infrastructure (see Vance Morrison [comment](https://blogs.msdn.microsoft.com/vancem/2015/10/02/dynamically-defined-events-in-eventsource-v4-6/#comment-6933) and in case when underlying event source was [reconfigured](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-services#reconfiguring-services-event-source)) then what events are written is decided by the underlying implementation.
 
 Because there are no one to one mapping between [LogLevel](https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.loglevel?view=aspnetcore-2.1) used by `ILogger<T>` and [EventLevel](https://docs.microsoft.com/en-us/dotnet/api/system.diagnostics.tracing.eventlevel?view=netframework-4.7.2) the infrastructure use the following mapping:
 
