@@ -2,7 +2,7 @@ Because not all services components are necessary aware of the exact execution e
 
 All services with no exception has event source - by default it is self-descriptive event source created at runtime with **(application type name).(service type name)** name. 
 
-_This can be customized by [configuring event source](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Services#Reconfiguring-service-s-Event-Source)_
+_This can be customized by [configuring event source](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-services#reconfiguring-services-event-source)_
 
 ## Configuring logging redirection
 
