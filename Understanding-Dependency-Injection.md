@@ -160,7 +160,7 @@ There is no special built-in dependencies registered for event source.
 
 These dependencies are accessible in both stateful and stateless services:
 
-* `IServiceEventSource` (and all [specialized interfaces](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Configuring-Services#Specialized-Interfaces))
+* `IServiceEventSource` (and all [specialized interfaces](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-services#specialized-interfaces))
 
     ``` csharp
     public interface IServiceEventSource
@@ -197,7 +197,7 @@ These dependencies are specific to stateless service:
 
 These dependencies are accessible in all listeners:
 
-* `IServiceEventSource` (and all [specialized interfaces](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#Specialized-Interfaces))
+* `IServiceEventSource` (and all [specialized interfaces](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-services#specialized-interfaces))
 
     ``` csharp
     public interface IServiceEventSource
