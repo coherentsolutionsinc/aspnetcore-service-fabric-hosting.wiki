@@ -28,7 +28,7 @@
     }
     ```
 
-    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#Configuring-Event-Source) for more details._
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#configuring-generic-listener) for more details._
 
 ## Version 1.3.0
 
@@ -67,7 +67,7 @@
         })
     ```
 
-    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#Configuring-Event-Source) for more details._
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#reconfiguring-services-event-source) for more details._
 
 * New sample **configuring-custom-event-source** - this sample demonstrates how to use configure custom event source to be used for logging and tracing purposes.
 
@@ -201,7 +201,7 @@
     ...
     ``` 
 
-    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#AspNetCoreListener) for more details._
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#configuring-aspnet-core-listener) for more details._
 
 * Support for customization of [IServiceRemotingMessageHandler](https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.remoting.v2.runtime.iserviceremotingmessagehandler?view=azure-dotnet) when configuring **remoting listener**. 
     ``` csharp
@@ -216,7 +216,7 @@
     ...
     ``` 
 
-    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#RemotingListener) for more details._
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#configuring-remoting-listener) for more details._
 
 * Support for manual dependency injection when configuring **remoting listener**.
 
@@ -265,7 +265,7 @@
     ...
     ``` 
 
-    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#RemotingListener) for more details._
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#configuring-remoting-listener) for more details._
 
 * Support for customization of server options and transport settings when configuring **aspnetcore listener** or **remoting listener**.
 
@@ -359,7 +359,7 @@
 
 * Support for Service Remoting V2.
 
-    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#RemotingListener) for more details._
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Listeners#configuring-remoting-listener) for more details._
 
 * Support for hierarchical dependency injection when configuring **stateful service** or **stateless service**.
 
