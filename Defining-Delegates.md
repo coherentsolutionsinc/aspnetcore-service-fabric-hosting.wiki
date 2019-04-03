@@ -13,7 +13,7 @@ new HostBuilder()
 
 ## Configuring delegate event
 
-The delegates are executed as reaction on service life-cycle events. The stateful and stateless services define a rich set of events:
+The delegates are executed as reaction on service lifecycle (routine or package) events. The stateful and stateless services define a rich set of events:
 
 ``` csharp
 [Flags]
@@ -59,7 +59,36 @@ public enum StatefulServiceLifecycleEvent
     //
     // Please see the official documentation:
     // https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.runtime.statefulservicebase.onrestorecompletedasync?view=azure-dotnet
-    OnRestoreCompleted
+    OnRestoreCompleted,
+
+    // **Upcoming release**
+
+    // This service event occurs when code package is added to service package. 
+    OnCodePackageAdded,
+
+    // This service event occurs when code package in service package is modified.
+    OnCodePackageModified,
+
+    // This service event occurs when code package is removed from service package.
+    OnCodePackageRemoved,
+
+    // This service event occurs when config package is added to service package.
+    OnConfigPackageAdded,
+
+    // This service event occurs when config package in service package is modified.
+    OnConfigPackageModified,
+
+    // This service event occurs when config package is removed from service package.
+    OnConfigPackageRemoved,
+
+    // This service event occurs when data package is removed to service package.
+    OnDataPackageAdded,
+
+    // This service event occurs when data package in service package is modified.
+    OnDataPackageModified,
+
+    // This service event occurs when data package is removed from service package.
+    OnDataPackageRemoved
 }
 ```
 
@@ -83,7 +112,36 @@ public enum StatelessServiceLifecycleEvent
     //
     // **WARNING**: If event payload has IsAborting set to true then instance is terminated
     //              abnormally and there no more guarantees.
-    OnShutdown
+    OnShutdown,
+
+    // **Upcoming release**
+
+    // This service event occurs when code package is added to service package. 
+    OnCodePackageAdded,
+
+    // This service event occurs when code package in service package is modified.
+    OnCodePackageModified,
+
+    // This service event occurs when code package is removed from service package.
+    OnCodePackageRemoved,
+
+    // This service event occurs when config package is added to service package.
+    OnConfigPackageAdded,
+
+    // This service event occurs when config package in service package is modified.
+    OnConfigPackageModified,
+
+    // This service event occurs when config package is removed from service package.
+    OnConfigPackageRemoved,
+
+    // This service event occurs when data package is removed to service package.
+    OnDataPackageAdded,
+
+    // This service event occurs when data package in service package is modified.
+    OnDataPackageModified,
+
+    // This service event occurs when data package is removed from service package.
+    OnDataPackageRemoved
 }
 ```
 
@@ -153,6 +211,7 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnChangeRole
+    : IStatefulServiceDelegateInvocationContext (Upcoming release)
 {
     IStatefulServiceEventPayloadOnChangeRole Payload { get; }
 }
@@ -173,6 +232,7 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnShutdown
+    : IStatefulServiceDelegateInvocationContext (Upcoming release)
 {
     IStatefulServiceEventPayloadOnShutdown Payload { get; }
 }
@@ -194,6 +254,7 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnDataLoss
+    : IStatefulServiceDelegateInvocationContext (Upcoming release)
 {
     IStatefulServiceEventPayloadOnDataLoss Payload { get; }
 }
@@ -203,6 +264,7 @@ _Payload_
 
 ``` csharp
 public interface IStatefulServiceEventPayloadOnDataLoss
+    : IStatefulServiceDelegateInvocationContext (Upcoming release)
 {
     IStatefulServiceRestoreContext RestoreContext { get; }
 }
@@ -226,6 +288,54 @@ public interface IStatefulServiceRestoreContext
 >
 > _If `RestoreAsync` completed successfully then underlying service will automatically report successful state restoration._
 
+#### On\*PackageAdded, On\*PackageModified and On\*PackageRemoved (Upcoming release)
+
+_Contexts_
+
+``` csharp
+public interface IStatefulServiceDelegateInvocationContextOnPackageAdded<TPackage>
+    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+{
+    IServiceEventPayloadOnPackageAdded<TPackage> Payload { get; }
+}
+
+public interface IStatefulServiceDelegateInvocationContextOnPackageModified<TPackage>
+    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+{
+    IServiceEventPayloadOnPackageModified<TPackage> Payload { get; }
+}
+
+public interface IStatefulServiceDelegateInvocationContextOnPackageRemoved<TPackage>
+    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+{
+    IServiceEventPayloadOnPackageRemoved<TPackage> Payload { get; }
+}
+```
+
+_Payloads_
+
+``` csharp
+public interface IServiceEventPayloadOnPackageAdded<TPackage>
+{
+    TPackage Package { get; }
+}
+
+public interface IServiceEventPayloadOnPackageModified<TPackage>
+{
+    TPackage OldPackage { get; }
+    TPackage NewPackage { get; }
+}
+
+public interface IServiceEventPayloadOnPackageRemoved<TPackage>
+{
+    TPackage Package { get; }
+}
+```
+
+> **Warning**
+>
+> The `TPackage` is [CodePackage][1], [ConfigurationPackage][2] or [DataPackage][3].
+
 ### Stateless Service event invocation contexts and payloads
 
 #### OnShutdown
@@ -234,6 +344,7 @@ _Context_
 
 ``` csharp
 public interface IStatelessServiceDelegateInvocationContextOnShutdown
+    : IStatelessServiceDelegateInvocationContext (Upcoming release)
 {
     IStatelessServiceEventPayloadOnShutdown Payload { get; }
 }
@@ -248,6 +359,54 @@ public interface IStatelessServiceEventPayloadOnShutdown
     bool IsAborting { get; }
 }
 ```
+
+#### On\*PackageAdded, On\*PackageModified and On\*PackageRemoved (Upcoming release)
+
+_Contexts_
+
+``` csharp
+public interface IStatelessServiceDelegateInvocationContextOnPackageAdded<TPackage>
+    : IStatelessServiceDelegateInvocationContext (Upcoming release)
+{
+    IServiceEventPayloadOnPackageAdded<TPackage> Payload { get; }
+}
+
+public interface IStatelessServiceDelegateInvocationContextOnPackageModified<TPackage>
+    : IStatelessServiceDelegateInvocationContext (Upcoming release)
+{
+    IServiceEventPayloadOnPackageModified<TPackage> Payload { get; }
+}
+
+public interface IStatelessServiceDelegateInvocationContextOnPackageRemoved<TPackage>
+    : IStatelessServiceDelegateInvocationContext (Upcoming release)
+{
+    IServiceEventPayloadOnPackageRemoved<TPackage> Payload { get; }
+}
+```
+
+_Payloads_
+
+``` csharp
+public interface IServiceEventPayloadOnPackageAdded<TPackage>
+{
+    TPackage Package { get; }
+}
+
+public interface IServiceEventPayloadOnPackageModified<TPackage>
+{
+    TPackage OldPackage { get; }
+    TPackage NewPackage { get; }
+}
+
+public interface IServiceEventPayloadOnPackageRemoved<TPackage>
+{
+    TPackage Package { get; }
+}
+```
+
+> **Warning**
+>
+> The `TPackage` is [CodePackage][1], [ConfigurationPackage][2] or [DataPackage][3].
 
 ## Configuring action to execute
 
@@ -306,3 +465,7 @@ In addition to `CancellationToken`, `UseDelegate(...)` supports direct injection
 
 ...
 ```
+
+[1]: https://docs.microsoft.com/en-us/dotnet/api/system.fabric.codepackage?view=azure-dotnet
+[2]: https://docs.microsoft.com/en-us/dotnet/api/system.fabric.configurationpackage?view=azure-dotnet
+[3]: https://docs.microsoft.com/en-us/dotnet/api/system.fabric.datapackage?view=azure-dotnet
