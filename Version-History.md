@@ -1,4 +1,4 @@
-## Version 1.5.0 (Upcomming)
+## Version 1.5.0 (Upcoming)
 
 --
 
