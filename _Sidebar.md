@@ -16,4 +16,5 @@
   * [**Configuring Multiple Services**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-multiple-services)
   * [**Configuring Custom Service Event Source**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-custom-event-source)
   * [**Using Hierarchical Dependency Registration**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/using-hierarchical-dependency-registration)
-  * [**Reacting On Service Lifecycle Events**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/reacting-on-service-lifecycle-events)
+  * [**Reacting On Service Lifecycle: Routine Events**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/reacting-on-service-lifecycle-events)
+  * [**Reacting on Service Lifecycle: Package Events**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/reacting-on-service-package-events)
