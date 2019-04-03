@@ -1,6 +1,27 @@
 ## Version 1.5.0 (Upcoming)
 
---
+### New
+
+* Support for configuration of additional **delegates** on service events (_service package_).
+
+    ``` csharp
+    new HostBuilder()
+        .DefineStatefulService(
+            serviceBuilder =>
+            {
+                serviceBuilder
+                    .DefineDelegate(delegateBuilder => 
+                        delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnConfigPackageAdded));
+            })
+        .Build()
+        .Run();
+    ```
+
+    _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates) for more details._
+
+* New sample **reacting-on-service-package-events** is now available to watch how service package events are raised during application upgrade.
+
+    _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/reacting-on-service-package-events) for more details._
 
 ## Version 1.4.0
 
@@ -109,7 +130,7 @@
 
     _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates) for more details._
 
-* New sample **service-lifecycle-events** is now available to try configuring **delegates** to react on service events.
+* New sample **reacting-on-service-lifecycle-events** is now available to try configuring **delegates** to react on service events.
 
     _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/reacting-on-service-lifecycle-events) for more details._
 
