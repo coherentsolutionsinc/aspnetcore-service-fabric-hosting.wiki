@@ -19,7 +19,7 @@
 
     _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates) for more details._
 
-* New sample **reacting-on-service-package-events** is now available to watch how service package events are raised during application upgrade.
+* New sample **reacting-on-service-package-events** is now available to demonstrate how service package events are raised during application upgrade.
 
     _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/reacting-on-service-package-events) for more details._
 
@@ -94,7 +94,7 @@
 
     _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#reconfiguring-services-event-source) for more details._
 
-* New sample **configuring-custom-event-source** - this sample demonstrates how to use configure custom event source to be used for logging and tracing purposes.
+* New sample **configuring-custom-event-source** - this sample demonstrates how to configure custom event source to be used for logging and tracing purposes.
 
     _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-custom-event-source) for more details._
 
