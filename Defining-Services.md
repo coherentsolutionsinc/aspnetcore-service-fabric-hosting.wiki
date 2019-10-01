@@ -65,7 +65,7 @@ The linkage is done using `UseServiceType(...)` method:
 
 ## Reconfiguring service's Event Source
 
-ETW (Event Tracing for Windows) is the recommended way to report service events in Service Fabric. By default on startup infrastructure creates an instance self-descriptive event source with `AppType-ServiceType` name. This event source doesn't define any identifiable events and used to replicate events written using `ILogger<T>` interface (please see [Understanding Logging](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging)).
+**ETW** (Event Tracing for Windows) - is the recommended way to log service events. During initialization infrastructure creates an instance of self-descriptive `EventSource` identified as `AppType-ServiceType`. This instance is then used to support `ILogger<T>` event redirection scenario (please see [Understanding Logging](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Logging)).
 
 The default behavior can be overridden using `SetupEventSource(...)` method:
 
