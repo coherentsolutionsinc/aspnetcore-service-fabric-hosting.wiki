@@ -8,11 +8,13 @@
 * [**Defining Service**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-services)
   * [**Defining Delegates**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-delegates)
   * [**Defining Listeners**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/defining-listeners)
+* [**Debugging**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Debugging)
 
 **UNDERSTANDING THE PROJECT**
 * [**Naming**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/naming)
 * [**Understanding Logging**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/understanding-logging)
 * [**Understanding Dependency Injection**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/understanding-dependency-injection)
+* [**Understanding Local Runtime**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Local-Runtime)
 
 **SAMPLES**
 * [**Configuring Service**](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/configuring-service)
