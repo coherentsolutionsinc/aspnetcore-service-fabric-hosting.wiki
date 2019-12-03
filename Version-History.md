@@ -11,7 +11,8 @@
         {
           serviceBuilder
             .DefineDelegate(delegateBuilder => 
-              delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnConfigPackageAdded));
+              delegateBuilder.UseEvent(
+                StatefulServiceLifecycleEvent.OnConfigPackageAdded));
         })
       .Build()
       .Run();
@@ -158,7 +159,8 @@
     public static TCaller UseCommunicationListener<TCaller>(
       this TCaller @this,
       ServiceHostAspNetCoreCommunicationListenerFactory factoryFunc);
-      where TCaller : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
+      where TCaller 
+        : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
     ```
 
     To:
@@ -168,7 +170,8 @@
       this TCaller @this,
       ServiceHostAspNetCoreCommunicationListenerFactory factoryFunc,
       Action<IWebHostBuilder> configAction);
-      where TCaller : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
+      where TCaller 
+        : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
     ```
 
     The `configAction` is called after all configuration action registered via `ConfigureWebHost(...)` method are executed. 
