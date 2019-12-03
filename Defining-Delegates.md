@@ -61,8 +61,6 @@ public enum StatefulServiceLifecycleEvent
     // https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.runtime.statefulservicebase.onrestorecompletedasync?view=azure-dotnet
     OnRestoreCompleted,
 
-    // **Upcoming release**
-
     // This service event occurs when code package is added to service package. 
     OnCodePackageAdded,
 
@@ -113,8 +111,6 @@ public enum StatelessServiceLifecycleEvent
     // **WARNING**: If event payload has IsAborting set to true then instance is terminated
     //              abnormally and there no more guarantees.
     OnShutdown,
-
-    // **Upcoming release**
 
     // This service event occurs when code package is added to service package. 
     OnCodePackageAdded,
@@ -211,7 +207,7 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnChangeRole
-    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+    : IStatefulServiceDelegateInvocationContext
 {
     IStatefulServiceEventPayloadOnChangeRole Payload { get; }
 }
@@ -232,7 +228,7 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnShutdown
-    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+    : IStatefulServiceDelegateInvocationContext
 {
     IStatefulServiceEventPayloadOnShutdown Payload { get; }
 }
@@ -254,7 +250,7 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnDataLoss
-    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+    : IStatefulServiceDelegateInvocationContext
 {
     IStatefulServiceEventPayloadOnDataLoss Payload { get; }
 }
@@ -264,7 +260,7 @@ _Payload_
 
 ``` csharp
 public interface IStatefulServiceEventPayloadOnDataLoss
-    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+    : IStatefulServiceDelegateInvocationContext
 {
     IStatefulServiceRestoreContext RestoreContext { get; }
 }
@@ -288,25 +284,25 @@ public interface IStatefulServiceRestoreContext
 >
 > _If `RestoreAsync` completed successfully then underlying service will automatically report successful state restoration._
 
-#### On\*PackageAdded, On\*PackageModified and On\*PackageRemoved (Upcoming release)
+#### On\*PackageAdded, On\*PackageModified and On\*PackageRemoved
 
 _Contexts_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnPackageAdded<TPackage>
-    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+    : IStatefulServiceDelegateInvocationContext
 {
     IServiceEventPayloadOnPackageAdded<TPackage> Payload { get; }
 }
 
 public interface IStatefulServiceDelegateInvocationContextOnPackageModified<TPackage>
-    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+    : IStatefulServiceDelegateInvocationContext
 {
     IServiceEventPayloadOnPackageModified<TPackage> Payload { get; }
 }
 
 public interface IStatefulServiceDelegateInvocationContextOnPackageRemoved<TPackage>
-    : IStatefulServiceDelegateInvocationContext (Upcoming release)
+    : IStatefulServiceDelegateInvocationContext
 {
     IServiceEventPayloadOnPackageRemoved<TPackage> Payload { get; }
 }
@@ -344,7 +340,7 @@ _Context_
 
 ``` csharp
 public interface IStatelessServiceDelegateInvocationContextOnShutdown
-    : IStatelessServiceDelegateInvocationContext (Upcoming release)
+    : IStatelessServiceDelegateInvocationContext
 {
     IStatelessServiceEventPayloadOnShutdown Payload { get; }
 }
@@ -360,25 +356,25 @@ public interface IStatelessServiceEventPayloadOnShutdown
 }
 ```
 
-#### On\*PackageAdded, On\*PackageModified and On\*PackageRemoved (Upcoming release)
+#### On\*PackageAdded, On\*PackageModified and On\*PackageRemoved
 
 _Contexts_
 
 ``` csharp
 public interface IStatelessServiceDelegateInvocationContextOnPackageAdded<TPackage>
-    : IStatelessServiceDelegateInvocationContext (Upcoming release)
+    : IStatelessServiceDelegateInvocationContext
 {
     IServiceEventPayloadOnPackageAdded<TPackage> Payload { get; }
 }
 
 public interface IStatelessServiceDelegateInvocationContextOnPackageModified<TPackage>
-    : IStatelessServiceDelegateInvocationContext (Upcoming release)
+    : IStatelessServiceDelegateInvocationContext
 {
     IServiceEventPayloadOnPackageModified<TPackage> Payload { get; }
 }
 
 public interface IStatelessServiceDelegateInvocationContextOnPackageRemoved<TPackage>
-    : IStatelessServiceDelegateInvocationContext (Upcoming release)
+    : IStatelessServiceDelegateInvocationContext
 {
     IServiceEventPayloadOnPackageRemoved<TPackage> Payload { get; }
 }
