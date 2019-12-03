@@ -6,15 +6,15 @@
 
     ``` csharp
     new HostBuilder()
-        .DefineStatefulService(
-            serviceBuilder =>
-            {
-                serviceBuilder
-                    .DefineDelegate(delegateBuilder => 
-                        delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnConfigPackageAdded));
-            })
-        .Build()
-        .Run();
+      .DefineStatefulService(
+        serviceBuilder =>
+        {
+          serviceBuilder
+            .DefineDelegate(delegateBuilder => 
+              delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnConfigPackageAdded));
+        })
+      .Build()
+      .Run();
     ```
 
     _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates) for more details._
@@ -32,24 +32,24 @@
     ``` csharp
     private static void Main(string[] args)
     {
-        new HostBuilder()
-            .DefineStatefulService(
-                serviceBuilder =>
+      new HostBuilder()
+        .DefineStatefulService(
+          serviceBuilder =>
+          {
+            serviceBuilder
+              .DefineGenericListener(...)
+                listenerBuilder =>
                 {
-                    serviceBuilder
-                        .DefineGenericListener(...)
-                            listenerBuilder =>
-                            {
-                                listenerBuilder
-                                    .UseCommunicationListener(
-                                        (context, name, provider) =>
-                                        {
-                                            return /* ICommunicationListener */;
-                                        })
-                            });
-                })
-            .Build()
-            .Run();
+                  listenerBuilder
+                    .UseCommunicationListener(
+                      (context, name, provider) =>
+                      {
+                        return /* ICommunicationListener */;
+                      })
+                });
+          })
+        .Build()
+        .Run();
     }
     ```
 
@@ -68,9 +68,9 @@
     ``` csharp
     public interface IServiceEventSource
     {
-        void WriteEvent<T>(
-            ref T eventData)
-            where T : ServiceEventSourceData;
+      void WriteEvent<T>(
+        ref T eventData)
+        where T : ServiceEventSourceData;
     }
     ```
 
@@ -80,16 +80,16 @@
 
     ``` csharp
     .DefineStatefulService(
-        serviceBuilder =>
-        {
-            serviceBuilder
-                .SetupEventSource(
-                    eventSourceBuilder =>
-                    {
-                        eventSourceBuilder
-                            .UseImplementation(() => ServiceEventSource.Current);
-                    })
-        })
+      serviceBuilder =>
+      {
+        serviceBuilder
+          .SetupEventSource(
+            eventSourceBuilder =>
+            {
+              eventSourceBuilder
+                .UseImplementation(() => ServiceEventSource.Current);
+            })
+      })
     ```
 
     _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Services#reconfiguring-services-event-source) for more details._
@@ -112,20 +112,20 @@
 
     ``` csharp
     new HostBuilder()
-        .DefineStatefulService(
-            serviceBuilder =>
-            {
-                serviceBuilder
-                    .DefineDelegate(delegateBuilder => delegateBuilder.UseEvent(...));
-            })
-        .DefineStatelessService(
-            serviceBuilder => 
-            {
-                serviceBuilder
-                    .DefineDelegate(delegateBuilder => delegateBuilder.UseEvent(...));      
-            })
-        .Build()
-        .Run();
+      .DefineStatefulService(
+        serviceBuilder =>
+        {
+          serviceBuilder
+            .DefineDelegate(delegateBuilder => delegateBuilder.UseEvent(...));
+        })
+      .DefineStatelessService(
+        serviceBuilder => 
+        {
+          serviceBuilder
+            .DefineDelegate(delegateBuilder => delegateBuilder.UseEvent(...));      
+        })
+      .Build()
+      .Run();
     ```
 
     _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Defining-Delegates) for more details._
@@ -155,24 +155,20 @@
     From:
 
     ``` csharp
-
     public static TCaller UseCommunicationListener<TCaller>(
-        this TCaller @this,
-        ServiceHostAspNetCoreCommunicationListenerFactory factoryFunc);
-        where TCaller : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
-
+      this TCaller @this,
+      ServiceHostAspNetCoreCommunicationListenerFactory factoryFunc);
+      where TCaller : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
     ```
 
     To:
 
     ``` csharp
-
     public static TCaller UseCommunicationListener<TCaller>(
-        this TCaller @this,
-        ServiceHostAspNetCoreCommunicationListenerFactory factoryFunc,
-        Action<IWebHostBuilder> configAction);
-        where TCaller : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
-
+      this TCaller @this,
+      ServiceHostAspNetCoreCommunicationListenerFactory factoryFunc,
+      Action<IWebHostBuilder> configAction);
+      where TCaller : IConfigurableObject<IServiceHostAspNetCoreListenerReplicaTemplateConfigurator>
     ```
 
     The `configAction` is called after all configuration action registered via `ConfigureWebHost(...)` method are executed. 
@@ -183,31 +179,31 @@
 
     ``` csharp
     new HostBuilder()
-        .ConfigureServices(
-            services =>
-            {
-                // All requests to IOpenGeneric<T> with the same T
-                // would result into same instance in both 
-                // FirstEndpoint and SecondEndpoint.
-                services.AddSingleton<IOpenGeneric<>, OpenGeneric<>>();
-            })
-        .DefineStatefulService(
-            serviceBuilder =>
-            {
-                serviceBuilder
-                    .DefineAspNetCoreListener(
-                        listenerBuilder =>
-                        {
-                            listenerBuilder.UseEndpoint("FirstEndpoint");
-                        })
-                    .DefineAspNetCoreListener(
-                        listenerBuilder =>
-                        {
-                            listenerBuilder.UseEndpoint("SecondEndpoint");
-                        });
-            })
-        .Build()
-        .Run();
+      .ConfigureServices(
+        services =>
+        {
+          // All requests to IOpenGeneric<T> with the same T
+          // would result into same instance in both 
+          // FirstEndpoint and SecondEndpoint.
+          services.AddSingleton<IOpenGeneric<>, OpenGeneric<>>();
+        })
+      .DefineStatefulService(
+        serviceBuilder =>
+        {
+          serviceBuilder
+            .DefineAspNetCoreListener(
+              listenerBuilder =>
+              {
+                listenerBuilder.UseEndpoint("FirstEndpoint");
+              })
+            .DefineAspNetCoreListener(
+              listenerBuilder =>
+              {
+                listenerBuilder.UseEndpoint("SecondEndpoint");
+              });
+        })
+      .Build()
+      .Run();
     ```
 
     _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Dependency-Injection) for more details._
@@ -218,10 +214,10 @@
     ...
 
     .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseHttpSys(); 
-        })
+      listenerBuilder => 
+      {
+        listenerBuilder.UseHttpSys(); 
+      })
     
     ...
     ``` 
@@ -233,10 +229,10 @@
     ...
 
     .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseHandler<THandler>(); 
-        })
+      listenerBuilder => 
+      {
+        listenerBuilder.UseHandler<THandler>(); 
+      })
     
     ...
     ``` 
@@ -251,11 +247,11 @@
     ...
 
     .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseImplementation<ApiServiceImpl>(
-                provider => new ApiServiceImpl());
-        })
+      listenerBuilder => 
+      {
+        listenerBuilder.UseImplementation<ApiServiceImpl>(
+          provider => new ApiServiceImpl());
+      })
     
     ...
     ```
@@ -266,11 +262,11 @@
     ...
 
     .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseSerializer<TSerializer>(
-                provider => new SerializerImpl());
-        })
+      listenerBuilder => 
+      {
+        listenerBuilder.UseSerializer<TSerializer>(
+          provider => new SerializerImpl());
+      })
     
     ...
     ```
@@ -281,11 +277,11 @@
     ...
 
     .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseHandler<THandler>(
-                provider => new HandlerImpl()); 
-        })
+      listenerBuilder => 
+      {
+        listenerBuilder.UseHandler<THandler>(
+          provider => new HandlerImpl()); 
+      })
     
     ...
     ``` 
@@ -300,10 +296,10 @@
     ...
 
     .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseHttpSys(options => { ... });
-        })
+      listenerBuilder => 
+      {
+        listenerBuilder.UseHttpSys(options => { ... });
+      })
     
     ...
     ``` 
@@ -314,10 +310,10 @@
     ...
 
     .DefineAspNetCoreListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseKestrel(options => { ... }); 
-        })
+      listenerBuilder => 
+      {
+        listenerBuilder.UseKestrel(options => { ... }); 
+      })
     
     ...
     ```
@@ -328,10 +324,10 @@
     ...
 
     .DefineRemotingListener(
-        listenerBuilder => 
-        {
-            listenerBuilder.UseSettings(() => new FabricTransportRemotingListenerSettings()));
-        })
+      listenerBuilder => 
+      {
+        listenerBuilder.UseSettings(() => new FabricTransportRemotingListenerSettings()));
+      })
     
     ...
     ``` 
