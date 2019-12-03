@@ -24,7 +24,7 @@
 
     _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/reacting-on-service-package-events) for more details._
 
-* New sample **using-local-runtime** is now available to demonstrate how stateless service can be debugged without deploying it to Service Fabric cluster.
+* New sample **using-local-runtime** is now available to demonstrate how **stateless service** can be debugged without deploying it to Service Fabric cluster.
 
     _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/using-local-runtime) for more details._
 
