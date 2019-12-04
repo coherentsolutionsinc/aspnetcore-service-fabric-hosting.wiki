@@ -79,11 +79,17 @@ public interface ICodePackageActivationContext
   event EventHandler<PackageModifiedEventArgs<DataPackage>> DataPackageModifiedEvent;
 
   void ReportApplicationHealth(HealthInformation healthInfo);
-  void ReportApplicationHealth(HealthInformation healthInfo, HealthReportSendOptions sendOptions);
+  void ReportApplicationHealth(
+    HealthInformation healthInfo, 
+    HealthReportSendOptions sendOptions);
   void ReportDeployedApplicationHealth(HealthInformation healthInfo);
-  void ReportDeployedApplicationHealth(HealthInformation healthInfo, HealthReportSendOptions sendOptions);
+  void ReportDeployedApplicationHealth(
+    HealthInformation healthInfo, 
+    HealthReportSendOptions sendOptions);
   void ReportDeployedServicePackageHealth(HealthInformation healthInfo);
-  void ReportDeployedServicePackageHealth(HealthInformation healthInfo, HealthReportSendOptions sendOptions);
+  void ReportDeployedServicePackageHealth(
+    HealthInformation healthInfo, 
+    HealthReportSendOptions sendOptions);
   // --
 
   string WorkDirectory { get; }
