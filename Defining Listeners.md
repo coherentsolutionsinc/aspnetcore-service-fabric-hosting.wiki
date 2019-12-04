@@ -2,57 +2,57 @@ The ASP.NET Core listener is defined using `DefineAspNetCoreListener(...)` metho
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(
-        serviceBuilder => 
-        { 
-            serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
-        })
-    .Build()
-    .Run()
+  .DefineStatefulService(
+    serviceBuilder => 
+    { 
+      serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
+    })
+  .Build()
+  .Run()
 ```
 
 The Remoting listener is defined using `DefineRemotingListener(...)` method:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(
-        serviceBuilder => 
-        { 
-            serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
-        })
-    .Build()
-    .Run()
+  .DefineStatefulService(
+    serviceBuilder => 
+    { 
+      serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
+    })
+  .Build()
+  .Run()
 ```
 
 The Generic listener is defined using `DefineGenericListener(...)` method:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(
-        serviceBuilder => 
-        { 
-            serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
-        })
-    .Build()
-    .Run()
+  .DefineStatefulService(
+    serviceBuilder => 
+    { 
+      serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
+    })
+  .Build()
+  .Run()
 ```
 
 You can define multiple listeners of any type. This is done using multiple calls to `DefineAspNetCoreListener(...)`, `DefineRemotingListener(...)` or `DefineGenericListener(...)` methods:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(
-        serviceBuilder => 
-        { 
-            serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
-            serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
-            serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
-            serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
-            serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
-            serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
-        })
-    .Build()
-    .Run()
+  .DefineStatefulService(
+    serviceBuilder => 
+    { 
+      serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
+      serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
+      serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
+      serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
+      serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
+      serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
+    })
+  .Build()
+  .Run()
 ```
 
 ## Linking endpoint configuration to endpoint declaration
@@ -61,12 +61,12 @@ All listeners **has to be** linked to the one of the endpoints declared in `Serv
 
 ``` xml
 <ServiceManifest Name="ServicePkg" Version="1.0.0">
-    <Resources>
-        <Endpoints>
-            <!-- @Name is the endpoint name. -->
-            <Endpoint Name="ServiceEndpoint" ... />
-        </Endpoints>
-    </Resources>
+  <Resources>
+    <Endpoints>
+      <!-- @Name is the endpoint name. -->
+      <Endpoint Name="ServiceEndpoint" ... />
+    </Endpoints>
+  </Resources>
 </ServiceManifest>
 ```
 
@@ -76,11 +76,11 @@ The linkage is done using `UseEndpoint(...)` method:
 ...
 
 .Define<any listener>Listener(
-    listenerBuilder => 
-    {
-        // The value matches the @Name in ServiceManifest.xml
-        listenerBuilder.UseEndpoint("ServiceEndpoint");
-    })
+  listenerBuilder => 
+  {
+    // The value matches the @Name in ServiceManifest.xml
+    listenerBuilder.UseEndpoint("ServiceEndpoint");
+  })
 
 ...
 ```
@@ -95,13 +95,13 @@ The configuration starts using `DefineAspNetCoreListener(...)` method:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(
-        serviceBuilder => 
-        { 
-            serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
-        })
-    .Build()
-    .Run()
+  .DefineStatefulService(
+    serviceBuilder => 
+    { 
+      serviceBuilder.DefineAspNetCoreListener(listenerBuilder => { ... });
+    })
+  .Build()
+  .Run()
 ```
 
 ### Configuring server implementation
@@ -112,14 +112,14 @@ You can configure what server implementation (`Kestrel` or `HttpSys`) will be us
 ...
 
 .DefineAspNetCoreListener(
-    listenerBuilder => 
-    {
-        listenerBuilder.UseKestrel();
-        listenerBuilder.UseKestrel(options => { ... }) // <-- 'with options';
+  listenerBuilder => 
+  {
+    listenerBuilder.UseKestrel();
+    listenerBuilder.UseKestrel(options => { ... }) // <-- 'with options';
 
-        listenerBuilder.UseHttpSys();
-        listenerBuilder.UseHttpSys(options => { ... }) // <-- 'with options';
-    })
+    listenerBuilder.UseHttpSys();
+    listenerBuilder.UseHttpSys(options => { ... }) // <-- 'with options';
+  })
 
 ...
 ```
@@ -138,15 +138,15 @@ Service Fabric provides a special [middleware](https://docs.microsoft.com/en-us/
 ...
 
 .DefineAspNetCoreListener(
-    listenerBuilder => 
-    {
-        listenerBuilder.UseUniqueServiceUrlIntegration();
-    })
+  listenerBuilder => 
+  {
+    listenerBuilder.UseUniqueServiceUrlIntegration();
+  })
 .DefineAspNetCoreListener(
-    listenerBuilder => 
-    {
-        listenerBuilder.UseReverseProxyIntegration();
-    })
+  listenerBuilder => 
+  {
+    listenerBuilder.UseReverseProxyIntegration();
+  })
 
 ...
 ```
@@ -163,10 +163,10 @@ The `IWebHost` is configured using `ConfigureWebHost(...)` method:
 ...
 
 .DefineAspNetCoreListener(
-    listenerBuilder => 
-    {
-        listenerBuilder.ConfigureWebHost(webHostBuilder => { ... })
-    })
+  listenerBuilder => 
+  {
+    listenerBuilder.ConfigureWebHost(webHostBuilder => { ... })
+  })
 
 ...
 ```
@@ -188,13 +188,13 @@ The configuration starts using `DefineRemotingListener(...)` method:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(
-        serviceBuilder => 
-        { 
-            serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
-        })
-    .Build()
-    .Run()
+  .DefineStatefulService(
+    serviceBuilder => 
+    { 
+      serviceBuilder.DefineRemotingListener(listenerBuilder => { ... });
+    })
+  .Build()
+  .Run()
 ```
 
 ### Configuring custom FabricTransportRemotingListenerSettings
@@ -205,10 +205,10 @@ You can customize [FabricTransportRemotingListenerSettings](https://docs.microso
 ...
 
 .DefineRemotingListener(
-    listenerBuilder => 
-    {
-        listenerBuilder.UseSettings(() => new FabricTransportRemotingListenerSettings()));
-    })
+  listenerBuilder => 
+  {
+    listenerBuilder.UseSettings(() => new FabricTransportRemotingListenerSettings()));
+  })
 
 ...
 ``` 
@@ -231,12 +231,12 @@ This is done using `UseSerializationProvider<TSerializationProvider>(...)` metho
 ...
 
 .DefineRemotingListener(
-    listenerBuilder => 
-    {
-        listenerBuilder.UseSerializationProvider<TSerializationProvider>(); // <-- as 'type'
-        listenerBuilder.UseSerializationProvider<TSerializationProvider>(() => new SerializationProviderImpl()); // <-- as 'factory function'
-        listenerBuilder.UseSerializationProvider<TSerializationProvider>(provider => new SerializationProviderImpl()); // <-- as 'factory function with dependency injection'
-    })
+  listenerBuilder => 
+  {
+    listenerBuilder.UseSerializationProvider<TSerializationProvider>(); // <-- as 'type'
+    listenerBuilder.UseSerializationProvider<TSerializationProvider>(() => new SerializationProviderImpl()); // <-- as 'factory function'
+    listenerBuilder.UseSerializationProvider<TSerializationProvider>(provider => new SerializationProviderImpl()); // <-- as 'factory function with dependency injection'
+  })
 
 ...
 ```
@@ -255,12 +255,12 @@ This is done using `UseHandler<THandler>(...)` method:
 ...
 
 .DefineRemotingListener(
-    listenerBuilder => 
-    {
-        listenerBuilder.UseHandler<THandler>(); // <-- as 'type'
-        listenerBuilder.UseHandler<THandler>(() => new HandlerImpl()); // <-- as 'factory function'
-        listenerBuilder.UseHandler<THandler>(provider => new HandlerImpl()); // <-- as 'factory function with dependency injection'
-    })
+  listenerBuilder => 
+  {
+    listenerBuilder.UseHandler<THandler>(); // <-- as 'type'
+    listenerBuilder.UseHandler<THandler>(() => new HandlerImpl()); // <-- as 'factory function'
+    listenerBuilder.UseHandler<THandler>(provider => new HandlerImpl()); // <-- as 'factory function with dependency injection'
+  })
 
 ...
 ```
@@ -276,12 +276,12 @@ The implementation of `IServiceRemotingMessageHandler` requires an instance of `
 
 public class MessageHandlerImpl : IServiceRemotingMessageHandler
 {
-    public MessageHandlerImpl(
-        IService asIService,
-        ApiServiceImpl asImplementationType) 
-    { 
-        ... 
-    }
+  public MessageHandlerImpl(
+    IService asIService,
+    ApiServiceImpl asImplementationType) 
+  { 
+    ... 
+  }
 }
 
 ```
@@ -293,20 +293,20 @@ The remoting implementation consists from an `interface` inherited from `IServic
 ``` csharp
 public interface IApiService : IService
 {
-    Task<string> GetVersionAsync();
+  Task<string> GetVersionAsync();
 }
 
 public class ApiServiceImpl : IApiService
 {
-    public ApiServiceImpl(ServiceContext context, ICustomService service) 
-    { 
-        ... 
-    }
+  public ApiServiceImpl(ServiceContext context, ICustomService service) 
+  { 
+    ... 
+  }
 
-    public Task<string> GetVersionAsync()
-    {
-        return Task.FromResult("1.0");
-    }
+  public Task<string> GetVersionAsync()
+  {
+    return Task.FromResult("1.0");
+  }
 }
 ```
 
@@ -316,12 +316,12 @@ The implementation is configured using `UseImplementation<TImplementation>(...)`
 ...
 
 .DefineRemotingListener(
-    listenerBuilder => 
-    {
-        listenerBuilder.UseImplementation<ApiServiceImpl>(); // <-- as 'type'
-        listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl(...)); // <-- as 'factory function'
-        listenerBuilder.UseImplementation<ApiServiceImpl>(provider => new ApiServiceImpl(...)); // <-- as 'factory function with dependency injection'
-    })
+  listenerBuilder => 
+  {
+    listenerBuilder.UseImplementation<ApiServiceImpl>(); // <-- as 'type'
+    listenerBuilder.UseImplementation<ApiServiceImpl>(() => new ApiServiceImpl(...)); // <-- as 'factory function'
+    listenerBuilder.UseImplementation<ApiServiceImpl>(provider => new ApiServiceImpl(...)); // <-- as 'factory function with dependency injection'
+  })
 
 ...
 ``` 
@@ -336,13 +336,13 @@ The configuration starts using `DefineGenericListener(...)` method:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(
-        serviceBuilder => 
-        { 
-            serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
-        })
-    .Build()
-    .Run()
+  .DefineStatefulService(
+    serviceBuilder => 
+    { 
+      serviceBuilder.DefineGenericListener(listenerBuilder => { ... });
+    })
+  .Build()
+  .Run()
 ```
 
 ### Configuring ICommunicationListener factory
@@ -355,19 +355,19 @@ This is done by specifying a `ICommunicationListener` factory function:
 ...
 
 .DefineStatefulService(
-    serviceBuilder => 
-    { 
-        serviceBuilder.DefineGenericListener(
-            listenerBuilder => 
-            { 
-                listener.UseCommunicationListener(
-                    (context, name, provider) => 
-                    {
-                        return /*ICommunicationListener*/;
-                    }
-                )
-            });
-    })
+  serviceBuilder => 
+  { 
+    serviceBuilder.DefineGenericListener(
+      listenerBuilder => 
+      { 
+        listener.UseCommunicationListener(
+          (context, name, provider) => 
+          {
+            return /*ICommunicationListener*/;
+          }
+        )
+      });
+  })
 .Build()
 
 ...

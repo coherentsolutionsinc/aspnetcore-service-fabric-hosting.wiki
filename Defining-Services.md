@@ -2,9 +2,9 @@ The stateful service is defined using `DefineStatefulService(...)` method:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(serviceBuilder => { ... })
-    .Build()
-    .Run()
+  .DefineStatefulService(serviceBuilder => { ... })
+  .Build()
+  .Run()
 ```
 
 The stateless service is defined using `DefineStatelessService(...)` method:
@@ -12,21 +12,21 @@ The stateless service is defined using `DefineStatelessService(...)` method:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatelessService(serviceBuilder => { ... })
-    .Build()
-    .Run()
+  .DefineStatelessService(serviceBuilder => { ... })
+  .Build()
+  .Run()
 ```
 
 You can define more than one service using the same `HostBuilder` instance. This is done using multiple calls to `DefineStatefulService(...)` and `DefineStatelessService(...)` methods:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(serviceBuilder => { ... })
-    .DefineStatefulService(serviceBuilder => { ... })
-    .DefineStatelessService(serviceBuilder => { ... })
-    .DefineStatelessService(serviceBuilder => { ... })
-    .Build()
-    .Run()
+  .DefineStatefulService(serviceBuilder => { ... })
+  .DefineStatefulService(serviceBuilder => { ... })
+  .DefineStatelessService(serviceBuilder => { ... })
+  .DefineStatelessService(serviceBuilder => { ... })
+  .Build()
+  .Run()
 ```
 
 > **Warning**
@@ -39,12 +39,12 @@ All services **has to be** linked to the one of the service types declared in `S
 
 ``` xml
 <ServiceManifest Name="ServicePkg" Version="1.0.0">
-    <ServiceTypes>
-        <!-- @ServiceTypeName is the service type name. -->
-        <StatefulServiceType 
-            ServiceTypeName="StatefulServiceType" 
-            HasPersistedState="true" />
-    </ServiceTypes>
+  <ServiceTypes>
+    <!-- @ServiceTypeName is the service type name. -->
+    <StatefulServiceType 
+      ServiceTypeName="StatefulServiceType" 
+      HasPersistedState="true" />
+  </ServiceTypes>
 </ServiceManifest>
 ```
 
@@ -54,11 +54,11 @@ The linkage is done using `UseServiceType(...)` method:
 ...
 
 .DefineStatefulService(
-    serviceBuilder => 
-    {
-        // The value matches the @ServiceTypeName in ServiceManifest.xml
-        serviceBuilder.UseServiceType("StatefulServiceType");
-    })
+  serviceBuilder => 
+  {
+    // The value matches the @ServiceTypeName in ServiceManifest.xml
+    serviceBuilder.UseServiceType("StatefulServiceType");
+  })
 
 ...
 ```
@@ -71,27 +71,26 @@ The default behavior can be overridden using `SetupEventSource(...)` method:
 
 ``` csharp
 .DefineStatefulService(
-    serviceBuilder =>
-    {
-        serviceBuilder
-            .SetupEventSource(eventSourceBuilder => { ... });
-    })
+  serviceBuilder =>
+  {
+    serviceBuilder.SetupEventSource(eventSourceBuilder => { ... });
+  })
 ```
 
 The re-configuration is done by overriding the implementation of the event source. This is done using `UseImplementation(...)` method:
 
 ``` csharp
 .DefineStatefulService(
-    serviceBuilder =>
-    {
-        serviceBuilder
-            .SetupEventSource(
-                eventSourceBuilder =>
-                {
-                    eventSourceBuilder
-                        .UseImplementation(() => ServiceEventSource.Current);
-                })
-    })
+  serviceBuilder =>
+  {
+    serviceBuilder
+      .SetupEventSource(
+        eventSourceBuilder =>
+        {
+          eventSourceBuilder
+            .UseImplementation(() => ServiceEventSource.Current);
+        })
+  })
 ```
 
 The `UseImplementation(...)` method allows to specify a factory function used to create an instance of event source. 
@@ -105,69 +104,67 @@ Here is the example of event source `class` implementation:
 ``` csharp
 [EventSource(Name = "App-Service")]
 internal sealed class ServiceEventSource 
-    : EventSource, IServiceEventSource
+  : EventSource, IServiceEventSource
 {
-    public static class Keywords
-    {
-        public const EventKeywords ApiController 
-            = (EventKeywords) 0x4L;
-    }
+  public static class Keywords
+  {
+      public const EventKeywords ApiController = (EventKeywords) 0x4L;
+  }
 
-    private const int ServiceMessageEventId = 2;
+  private const int ServiceMessageEventId = 2;
 
-    private const int GetValueMethodInvokedId = 7;
+  private const int GetValueMethodInvokedId = 7;
 
-    public static readonly ServiceEventSource Current 
-        = new ServiceEventSource();
+  public static readonly ServiceEventSource Current = new ServiceEventSource();
 
-    [Event(GetValueMethodInvokedId, 
-        Level = EventLevel.Informational, 
-        Message = "GetValueMethodInvoked", 
-        Keywords = Keywords.ApiController)]
-    public void GetValueMethodInvoked()
-    {
-        this.WriteEvent(GetValueMethodInvokedId);
-    }
+  [Event(GetValueMethodInvokedId, 
+    Level = EventLevel.Informational, 
+    Message = "GetValueMethodInvoked", 
+    Keywords = Keywords.ApiController)]
+  public void GetValueMethodInvoked()
+  {
+    this.WriteEvent(GetValueMethodInvokedId);
+  }
 
-    public void WriteEvent<T>(
-        ref T eventData)
-        where T : ServiceEventSourceData
-    {
-        this.ServiceMessage(
-            eventData.ServiceName,
-            eventData.ServiceTypeName,
-            eventData.ReplicaOrInstanceId,
-            eventData.PartitionId,
-            eventData.ApplicationName,
-            eventData.ApplicationTypeName,
-            eventData.NodeName,
-            eventData.EventMessage);
-    }
+  public void WriteEvent<T>(
+    ref T eventData)
+    where T : ServiceEventSourceData
+  {
+    this.ServiceMessage(
+      eventData.ServiceName,
+      eventData.ServiceTypeName,
+      eventData.ReplicaOrInstanceId,
+      eventData.PartitionId,
+      eventData.ApplicationName,
+      eventData.ApplicationTypeName,
+      eventData.NodeName,
+      eventData.EventMessage);
+  }
 
-    [Event(ServiceMessageEventId, 
-        Level = EventLevel.Informational, 
-        Message = "{7}")]
-    private void ServiceMessage(
-        string serviceName,
-        string serviceTypeName,
-        long replicaOrInstanceId,
-        Guid partitionId,
-        string applicationName,
-        string applicationTypeName,
-        string nodeName,
-        string message)
-    {
-        this.WriteEvent(
-            ServiceMessageEventId,
-            serviceName,
-            serviceTypeName,
-            replicaOrInstanceId,
-            partitionId,
-            applicationName,
-            applicationTypeName,
-            nodeName,
-            message);
-    }
+  [Event(ServiceMessageEventId, 
+    Level = EventLevel.Informational, 
+    Message = "{7}")]
+  private void ServiceMessage(
+    string serviceName,
+    string serviceTypeName,
+    long replicaOrInstanceId,
+    Guid partitionId,
+    string applicationName,
+    string applicationTypeName,
+    string nodeName,
+    string message)
+  {
+    this.WriteEvent(
+      ServiceMessageEventId,
+      serviceName,
+      serviceTypeName,
+      replicaOrInstanceId,
+      partitionId,
+      applicationName,
+      applicationTypeName,
+      nodeName,
+      message);
+  }
 }
 ```
 
@@ -183,7 +180,7 @@ Writing events through `ILogger<T>` doesn't allow you to leverage all the benefi
 ``` csharp
 public interface IApiServiceEventSource : IServiceEventSourceInterface
 {
-    void GetValueMethodInvoked();
+  void GetValueMethodInvoked();
 }
 ```
 
@@ -192,11 +189,11 @@ When event source `class` implements a specialized interface then during initial
 ``` csharp
 [EventSource(Name = "App-Service")]
 internal sealed class ServiceEventSource 
-    : EventSource, 
-      IServiceEventSource, 
-      IApiServiceEventSource
+  : EventSource, 
+    IServiceEventSource, 
+    IApiServiceEventSource
 {
-    ...
+  ...
 }
 ```
 

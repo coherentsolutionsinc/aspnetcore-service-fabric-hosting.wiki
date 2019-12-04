@@ -19,56 +19,56 @@ Here is how this can be implemented it without **Hierarchical Dependencies Regis
 ``` csharp
 var singleton = new SingletonService();
 new HostBuilder()
-    .ConfigureServices( 
-        services =>
-        {
-            services.AddScoped<IScopedService, ScopedService>();
-            services.AddTransient<ITransientService, TransientService>();
-            services.AddSingleton(singleton);
-        })
-    .DefineStatefulServiceHost(
-        serviceBuilder =>
-        {
-            serviceBuilder
-                .DefineDelegate(
-                    delegateBuilder => 
-                    {
-                        delegateBuilder.ConfigureDependencies(
-                            dependencies =>
-                            {
-                                dependencies.AddScoped<IScopedService, ScopedService>();
-                                dependencies.AddTransient<ITransientService, TransientService>();
-                                dependencies.AddSingleton(singleton);
-                            });
-                    })
-                .DefineAspNetCoreListener(
-                    listenerBuilder =>
-                    {
-                        listenerBuilder.ConfigureWebHost(
-                            webHostBuilder =>
-                            {
-                                webHostBuilder.ConfigureServices(
-                                    services => 
-                                    {
-                                        services.AddScoped<IScopedService, ScopedService>();
-                                        services.AddTransient<ITransientService, TransientService>();
-                                        services.AddSingleton(singleton);
-                                    })
-                            });
-                    })
-                .DefineRemotingListener(
-                    listenerBuilder =>
-                    {
-                        listenerBuilder.ConfigureDependencies(
-                            dependencies =>
-                            {
-                                dependencies.AddScoped<IScopedService, ScopedService>();
-                                dependencies.AddTransient<ITransientService, TransientService>();
-                                dependencies.AddSingleton(singleton);
-                            });
-                    });
-        })
-    .Build();
+  .ConfigureServices( 
+    services =>
+    {
+      services.AddScoped<IScopedService, ScopedService>();
+      services.AddTransient<ITransientService, TransientService>();
+      services.AddSingleton(singleton);
+    })
+  .DefineStatefulServiceHost(
+    serviceBuilder =>
+    {
+      serviceBuilder
+        .DefineDelegate(
+          delegateBuilder => 
+          {
+            delegateBuilder.ConfigureDependencies(
+              dependencies =>
+              {
+                dependencies.AddScoped<IScopedService, ScopedService>();
+                dependencies.AddTransient<ITransientService, TransientService>();
+                dependencies.AddSingleton(singleton);
+              });
+          })
+        .DefineAspNetCoreListener(
+          listenerBuilder =>
+          {
+            listenerBuilder.ConfigureWebHost(
+              webHostBuilder =>
+              {
+                webHostBuilder.ConfigureServices(
+                  services => 
+                  {
+                    services.AddScoped<IScopedService, ScopedService>();
+                    services.AddTransient<ITransientService, TransientService>();
+                    services.AddSingleton(singleton);
+                  })
+              });
+          })
+        .DefineRemotingListener(
+          listenerBuilder =>
+          {
+            listenerBuilder.ConfigureDependencies(
+              dependencies =>
+              {
+                dependencies.AddScoped<IScopedService, ScopedService>();
+                dependencies.AddTransient<ITransientService, TransientService>();
+                dependencies.AddSingleton(singleton);
+              });
+          });
+    })
+  .Build();
 ```
 
 While this implementation has a lot of duplications it still works. But what if implementation of `ISingletonService` has dependencies? Imaging the implementation of `ISingletonService` depends on the `IConfiguration` or `IHostedEnvironment` services configured by `HostBuilder`. In this case we can't instantiate `ISingletonService` as before.
@@ -77,22 +77,22 @@ Let's see how this can be implement with **Hierarchical Dependencies Registratio
 
 ``` csharp
 new HostBuilder()
-    .ConfigureServices( 
-        services =>
-        {
-            services.AddScoped<IScopedService, ScopedService>();
-            services.AddTransient<ITransientService, TransientService>();
-            services.AddSingleton<ISingletonService, SingletonService>();
-        })
-    .DefineStatefulServiceHost(
-        serviceBuilder =>
-        {
-            serviceBuilder
-                .DefineDelegate(delegateBuilder => { ... })
-                .DefineAspNetCoreListener(listenerBuilder => { ... })
-                .DefineRemotingListener(listenerBuilder => { ... });
-        })
-    .Build();
+  .ConfigureServices( 
+    services =>
+    {
+      services.AddScoped<IScopedService, ScopedService>();
+      services.AddTransient<ITransientService, TransientService>();
+      services.AddSingleton<ISingletonService, SingletonService>();
+    })
+  .DefineStatefulServiceHost(
+    serviceBuilder =>
+    {
+      serviceBuilder
+        .DefineDelegate(delegateBuilder => { ... })
+        .DefineAspNetCoreListener(listenerBuilder => { ... })
+        .DefineRemotingListener(listenerBuilder => { ... });
+    })
+  .Build();
 ```
 
 That's it.
@@ -103,24 +103,24 @@ Here are important internal details about **Hierarchical Dependencies Registrati
 2. Dependency registration isn't **proxied** or **re-registered** if same dependency is registered on the lower level:
     ``` csharp
     new HostBuilder()
-        .ConfigureServices( 
-            services =>
-            {
-                services.AddTransient<ITransientService, RootTransientService>();
-            })
-        .DefineStatefulServiceHost(
-            serviceBuilder =>
-            {
-                serviceBuilder
-                    .ConfigureDependencies(
-                        dependencies =>
-                        {
-                            // All lower levels will now have  LocalTransientService 
-                            // implementation instead of RootTransientService.
-                            services.AddTransient<ITransientService, LocalTransientService>();
-                        });
-                })
-        .Build();
+      .ConfigureServices( 
+        services =>
+        {
+          services.AddTransient<ITransientService, RootTransientService>();
+        })
+      .DefineStatefulServiceHost(
+        serviceBuilder =>
+        {
+          serviceBuilder
+            .ConfigureDependencies(
+              dependencies =>
+              {
+                // All lower levels will now have  LocalTransientService 
+                // implementation instead of RootTransientService.
+                services.AddTransient<ITransientService, LocalTransientService>();
+              });
+        })
+      .Build();
     ```
 3. The dependencies of the following types aren't **proxied** or **re-registered**:
     * `IHostedService`
@@ -165,9 +165,9 @@ These dependencies are accessible in both stateful and stateless services:
     ``` csharp
     public interface IServiceEventSource
     {
-        void WriteEvent<T>(
-            ref T eventData)
-            where T : ServiceEventSourceData;
+      void WriteEvent<T>(
+        ref T eventData)
+        where T : ServiceEventSourceData;
     }
     ```
 
@@ -178,7 +178,7 @@ These dependencies are specific to stateful service:
     ``` csharp
     public interface IStatefulServiceDelegateInvocationContext
     {
-        StatefulServiceLifecycleEvent Event { get; }
+      StatefulServiceLifecycleEvent Event { get; }
     }
     ```
 
@@ -189,7 +189,7 @@ These dependencies are specific to stateless service:
     ``` csharp
     public interface IStatelessServiceDelegateInvocationContext
     {
-        StatelessServiceLifecycleEvent Event { get; }
+      StatelessServiceLifecycleEvent Event { get; }
     }
     ```
 
@@ -202,9 +202,9 @@ These dependencies are accessible in all listeners:
     ``` csharp
     public interface IServiceEventSource
     {
-        void WriteEvent<T>(
-            ref T eventData)
-            where T : ServiceEventSourceData;
+      void WriteEvent<T>(
+        ref T eventData)
+        where T : ServiceEventSourceData;
     }
     ```
 * `IServiceHostListenerInformation`
@@ -212,7 +212,7 @@ These dependencies are accessible in all listeners:
     ``` csharp
     public interface IServiceHostListenerInformation
     {
-        string EndpointName { get; }
+      string EndpointName { get; }
     }
     ```
 
@@ -223,9 +223,9 @@ These services are specific to ASP.NET Core listeners:
     ``` csharp
     public interface IServiceHostAspNetCoreListenerInformation : IServiceHostListenerInformation
     {
-        // The URL suffix set by Service Fabric middleware 
-        // when setting UseUniqueServiceUrlIntegration() is on.
-        string UrlSuffix { get; }
+      // The URL suffix set by Service Fabric middleware 
+      // when setting UseUniqueServiceUrlIntegration() is on.
+      string UrlSuffix { get; }
     }
     ```
 

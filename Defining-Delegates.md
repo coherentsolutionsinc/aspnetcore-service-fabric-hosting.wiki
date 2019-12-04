@@ -2,13 +2,13 @@ The delegate is defined using `DefineDelegate(...)` method:
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulService(
-        serviceBuilder => 
-        { 
-            serviceBuilder.DefineDelegate(delegateBuilder => { ... });
-        })
-    .Build()
-    .Run()
+  .DefineStatefulService(
+    serviceBuilder => 
+    { 
+      serviceBuilder.DefineDelegate(delegateBuilder => { ... });
+    })
+  .Build()
+  .Run()
 ```
 
 ## Configuring delegate event
@@ -19,74 +19,74 @@ The delegates are executed as reaction on service lifecycle (routine or package)
 [Flags]
 public enum StatefulServiceLifecycleEvent
 {
-    // This service event occurs when replica initialization begins. 
-    //
-    // All delegates are guaranteed to be executed before any of ICommunicationListeners is created.
-    //
-    // **WARNING**: All delegate does **not** have **write** access to reliable state.
-    OnStartup,
+  // This service event occurs when replica initialization begins. 
+  //
+  // All delegates are guaranteed to be executed before any of ICommunicationListeners is created.
+  //
+  // **WARNING**: All delegate does **not** have **write** access to reliable state.
+  OnStartup,
 
-    // This service event occurs when replica is changing roles.
-    //
-    // **WARNING**: All delegate does **not** have **write** access to reliable state.
-    OnChangeRole,
+  // This service event occurs when replica is changing roles.
+  //
+  // **WARNING**: All delegate does **not** have **write** access to reliable state.
+  OnChangeRole,
 
-    // This service event occurs when primary replica begins execution.
-    //
-    // All delegates are guaranteed to be executed after all ICommunicationListeners are opened. 
-    // All delegates have **write** access to reliable state.
-    //
-    // **WARNING**: This event occurs every time replica is promoted to primary replica.
-    OnRun,
+  // This service event occurs when primary replica begins execution.
+  //
+  // All delegates are guaranteed to be executed after all ICommunicationListeners are opened. 
+  // All delegates have **write** access to reliable state.
+  //
+  // **WARNING**: This event occurs every time replica is promoted to primary replica.
+  OnRun,
 
-    // This service event occurs when replica is shutting down.
-    //
-    // All delegates are guaranteed to be executed after all ICommunicationListeners are closed.
-    //
-    // **WARNING**: All delegate does **not** have **write** access to reliable state.
-    //
-    // **WARNING**: If event payload has IsAborting set to true then replica is terminated
-    //              abnormaly and there no more guarantees.
-    OnShutdown,
+  // This service event occurs when replica is shutting down.
+  //
+  // All delegates are guaranteed to be executed after all ICommunicationListeners are closed.
+  //
+  // **WARNING**: All delegate does **not** have **write** access to reliable state.
+  //
+  // **WARNING**: If event payload has IsAborting set to true then replica is terminated
+  //              abnormaly and there no more guarantees.
+  OnShutdown,
 
-    // This service event occurs when replica detected data loss.
-    //
-    // Please see the official documentation: 
-    // https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-backup-restore#restore
-    OnDataLoss,
+  // This service event occurs when replica detected data loss.
+  //
+  // Please see the official documentation: 
+  // https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-backup-restore#restore
+  OnDataLoss,
 
-    // This service event occurs when replica state is restored.
-    //
-    // Please see the official documentation:
-    // https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.runtime.statefulservicebase.onrestorecompletedasync?view=azure-dotnet
-    OnRestoreCompleted,
+  // This service event occurs when replica state is restored.
+  //
+  // Please see the official documentation:
+  // https://docs.microsoft.com/en-us/dotnet/api/microsoft.servicefabric.services.runtime.statefulservicebase.onrestorecompletedasync?view=azure-dotnet
+  OnRestoreCompleted,
 
-    // This service event occurs when code package is added to service package. 
-    OnCodePackageAdded,
+  // This service event occurs when code package is added to service package. 
+  OnCodePackageAdded,
 
-    // This service event occurs when code package in service package is modified.
-    OnCodePackageModified,
+  // This service event occurs when code package in service package is modified.
+  OnCodePackageModified,
 
-    // This service event occurs when code package is removed from service package.
-    OnCodePackageRemoved,
+  // This service event occurs when code package is removed from service package.
+  OnCodePackageRemoved,
 
-    // This service event occurs when config package is added to service package.
-    OnConfigPackageAdded,
+  // This service event occurs when config package is added to service package.
+  OnConfigPackageAdded,
 
-    // This service event occurs when config package in service package is modified.
-    OnConfigPackageModified,
+  // This service event occurs when config package in service package is modified.
+  OnConfigPackageModified,
 
-    // This service event occurs when config package is removed from service package.
-    OnConfigPackageRemoved,
+  // This service event occurs when config package is removed from service package.
+  OnConfigPackageRemoved,
 
-    // This service event occurs when data package is removed to service package.
-    OnDataPackageAdded,
+  // This service event occurs when data package is removed to service package.
+  OnDataPackageAdded,
 
-    // This service event occurs when data package in service package is modified.
-    OnDataPackageModified,
+  // This service event occurs when data package in service package is modified.
+  OnDataPackageModified,
 
-    // This service event occurs when data package is removed from service package.
-    OnDataPackageRemoved
+  // This service event occurs when data package is removed from service package.
+  OnDataPackageRemoved
 }
 ```
 
@@ -94,50 +94,50 @@ public enum StatefulServiceLifecycleEvent
 [Flags]
 public enum StatelessServiceLifecycleEvent
 {
-    // This service event occurs when instance initialization begins. 
-    //
-    // All delegates are guaranteed to be executed before any of ICommunicationListeners is created.
-    OnStartup,
+  // This service event occurs when instance initialization begins. 
+  //
+  // All delegates are guaranteed to be executed before any of ICommunicationListeners is created.
+  OnStartup,
 
-    // This service event occurs when instance begins execution.
-    //
-    // All delegates are guaranteed to be executed after all ICommunicationListeners are opened. 
-    OnRun,
+  // This service event occurs when instance begins execution.
+  //
+  // All delegates are guaranteed to be executed after all ICommunicationListeners are opened. 
+  OnRun,
 
-    // This service event occurs when instance is shutting down.
-    //
-    // All delegates are guaranteed to be executed after all ICommunicationListeners are closed.
-    //
-    // **WARNING**: If event payload has IsAborting set to true then instance is terminated
-    //              abnormally and there no more guarantees.
-    OnShutdown,
+  // This service event occurs when instance is shutting down.
+  //
+  // All delegates are guaranteed to be executed after all ICommunicationListeners are closed.
+  //
+  // **WARNING**: If event payload has IsAborting set to true then instance is terminated
+  //              abnormally and there no more guarantees.
+  OnShutdown,
 
-    // This service event occurs when code package is added to service package. 
-    OnCodePackageAdded,
+  // This service event occurs when code package is added to service package. 
+  OnCodePackageAdded,
 
-    // This service event occurs when code package in service package is modified.
-    OnCodePackageModified,
+  // This service event occurs when code package in service package is modified.
+  OnCodePackageModified,
 
-    // This service event occurs when code package is removed from service package.
-    OnCodePackageRemoved,
+  // This service event occurs when code package is removed from service package.
+  OnCodePackageRemoved,
 
-    // This service event occurs when config package is added to service package.
-    OnConfigPackageAdded,
+  // This service event occurs when config package is added to service package.
+  OnConfigPackageAdded,
 
-    // This service event occurs when config package in service package is modified.
-    OnConfigPackageModified,
+  // This service event occurs when config package in service package is modified.
+  OnConfigPackageModified,
 
-    // This service event occurs when config package is removed from service package.
-    OnConfigPackageRemoved,
+  // This service event occurs when config package is removed from service package.
+  OnConfigPackageRemoved,
 
-    // This service event occurs when data package is removed to service package.
-    OnDataPackageAdded,
+  // This service event occurs when data package is removed to service package.
+  OnDataPackageAdded,
 
-    // This service event occurs when data package in service package is modified.
-    OnDataPackageModified,
+  // This service event occurs when data package in service package is modified.
+  OnDataPackageModified,
 
-    // This service event occurs when data package is removed from service package.
-    OnDataPackageRemoved
+  // This service event occurs when data package is removed from service package.
+  OnDataPackageRemoved
 }
 ```
 
@@ -147,10 +147,10 @@ The event to react on is configured using `UseEvent(...)` method:
 ...
 
 .DefineDelegate(
-    delegateBuilder => 
-    {
-        delegateBuilder.UseEvent(/* event */);
-    })
+  delegateBuilder => 
+  {
+    delegateBuilder.UseEvent(/* event */);
+  })
 
 ...
 ``` 
@@ -167,15 +167,15 @@ You also can configure multiple delegates to react on the same event:
 ...
 
 .DefineDelegate(
-    delegateBuilder => 
-    {
-        delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnRun);
-    })
+  delegateBuilder => 
+  {
+    delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnRun);
+  })
 .DefineDelegate(
-    delegateBuilder => 
-    {
-        delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnRun);
-    })
+  delegateBuilder => 
+  {
+    delegateBuilder.UseEvent(StatefulServiceLifecycleEvent.OnRun);
+  })
 
 ...
 ``` 
@@ -186,11 +186,11 @@ You also can configure multiple delegates to react on the same event:
 ...
 
 .DefineDelegate(
-    delegateBuilder => 
-    {
-        delegateBuilder.UseEvent(
-            StatefulServiceLifecycleEvent.OnRun | StatefulServiceLifecycleEvent.OnShutdown);
-    })
+  delegateBuilder => 
+  {
+    delegateBuilder.UseEvent(
+      StatefulServiceLifecycleEvent.OnRun | StatefulServiceLifecycleEvent.OnShutdown);
+  })
 
 ...
 ``` 
@@ -207,9 +207,9 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnChangeRole
-    : IStatefulServiceDelegateInvocationContext
+  : IStatefulServiceDelegateInvocationContext
 {
-    IStatefulServiceEventPayloadOnChangeRole Payload { get; }
+  IStatefulServiceEventPayloadOnChangeRole Payload { get; }
 }
 ```
 
@@ -218,7 +218,7 @@ _Payload_
 ``` csharp
 public interface IStatefulServiceEventPayloadOnChangeRole
 {
-    ReplicaRole NewRole { get; }
+  ReplicaRole NewRole { get; }
 }
 ```
 
@@ -228,9 +228,9 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnShutdown
-    : IStatefulServiceDelegateInvocationContext
+  : IStatefulServiceDelegateInvocationContext
 {
-    IStatefulServiceEventPayloadOnShutdown Payload { get; }
+  IStatefulServiceEventPayloadOnShutdown Payload { get; }
 }
 ```
 
@@ -239,8 +239,8 @@ _Payload_
 ``` csharp
 public interface IStatefulServiceEventPayloadOnShutdown
 {
-    // **true** indicates abnormal termination.
-    bool IsAborting { get; }
+  // **true** indicates abnormal termination.
+  bool IsAborting { get; }
 }
 ```
 
@@ -250,9 +250,9 @@ _Context_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnDataLoss
-    : IStatefulServiceDelegateInvocationContext
+  : IStatefulServiceDelegateInvocationContext
 {
-    IStatefulServiceEventPayloadOnDataLoss Payload { get; }
+  IStatefulServiceEventPayloadOnDataLoss Payload { get; }
 }
 ```
 
@@ -260,9 +260,9 @@ _Payload_
 
 ``` csharp
 public interface IStatefulServiceEventPayloadOnDataLoss
-    : IStatefulServiceDelegateInvocationContext
+  : IStatefulServiceDelegateInvocationContext
 {
-    IStatefulServiceRestoreContext RestoreContext { get; }
+  IStatefulServiceRestoreContext RestoreContext { get; }
 }
 
 // Allows to perform replica state restore from the backup. 
@@ -271,12 +271,12 @@ public interface IStatefulServiceEventPayloadOnDataLoss
 // https://docs.microsoft.com/en-us/azure/service-fabric/service-fabric-reliable-services-backup-restore
 public interface IStatefulServiceRestoreContext
 {
-    Task RestoreAsync(
-        RestoreDescription restoreDescription);
+  Task RestoreAsync(
+    RestoreDescription restoreDescription);
 
-    Task RestoreAsync(
-        RestoreDescription restoreDescription,
-        CancellationToken cancellationToken);
+  Task RestoreAsync(
+    RestoreDescription restoreDescription,
+    CancellationToken cancellationToken);
 }
 ```
 
@@ -290,21 +290,21 @@ _Contexts_
 
 ``` csharp
 public interface IStatefulServiceDelegateInvocationContextOnPackageAdded<TPackage>
-    : IStatefulServiceDelegateInvocationContext
+  : IStatefulServiceDelegateInvocationContext
 {
-    IServiceEventPayloadOnPackageAdded<TPackage> Payload { get; }
+  IServiceEventPayloadOnPackageAdded<TPackage> Payload { get; }
 }
 
 public interface IStatefulServiceDelegateInvocationContextOnPackageModified<TPackage>
-    : IStatefulServiceDelegateInvocationContext
+  : IStatefulServiceDelegateInvocationContext
 {
-    IServiceEventPayloadOnPackageModified<TPackage> Payload { get; }
+  IServiceEventPayloadOnPackageModified<TPackage> Payload { get; }
 }
 
 public interface IStatefulServiceDelegateInvocationContextOnPackageRemoved<TPackage>
-    : IStatefulServiceDelegateInvocationContext
+  : IStatefulServiceDelegateInvocationContext
 {
-    IServiceEventPayloadOnPackageRemoved<TPackage> Payload { get; }
+  IServiceEventPayloadOnPackageRemoved<TPackage> Payload { get; }
 }
 ```
 
@@ -313,18 +313,18 @@ _Payloads_
 ``` csharp
 public interface IServiceEventPayloadOnPackageAdded<TPackage>
 {
-    TPackage Package { get; }
+  TPackage Package { get; }
 }
 
 public interface IServiceEventPayloadOnPackageModified<TPackage>
 {
-    TPackage OldPackage { get; }
-    TPackage NewPackage { get; }
+  TPackage OldPackage { get; }
+  TPackage NewPackage { get; }
 }
 
 public interface IServiceEventPayloadOnPackageRemoved<TPackage>
 {
-    TPackage Package { get; }
+  TPackage Package { get; }
 }
 ```
 
@@ -340,9 +340,9 @@ _Context_
 
 ``` csharp
 public interface IStatelessServiceDelegateInvocationContextOnShutdown
-    : IStatelessServiceDelegateInvocationContext
+  : IStatelessServiceDelegateInvocationContext
 {
-    IStatelessServiceEventPayloadOnShutdown Payload { get; }
+  IStatelessServiceEventPayloadOnShutdown Payload { get; }
 }
 ```
 
@@ -351,8 +351,8 @@ _Payload_
 ``` csharp
 public interface IStatelessServiceEventPayloadOnShutdown
 {
-    // **true** indicates abnormal termination.
-    bool IsAborting { get; }
+  // **true** indicates abnormal termination.
+  bool IsAborting { get; }
 }
 ```
 
@@ -362,21 +362,21 @@ _Contexts_
 
 ``` csharp
 public interface IStatelessServiceDelegateInvocationContextOnPackageAdded<TPackage>
-    : IStatelessServiceDelegateInvocationContext
+  : IStatelessServiceDelegateInvocationContext
 {
-    IServiceEventPayloadOnPackageAdded<TPackage> Payload { get; }
+  IServiceEventPayloadOnPackageAdded<TPackage> Payload { get; }
 }
 
 public interface IStatelessServiceDelegateInvocationContextOnPackageModified<TPackage>
-    : IStatelessServiceDelegateInvocationContext
+  : IStatelessServiceDelegateInvocationContext
 {
-    IServiceEventPayloadOnPackageModified<TPackage> Payload { get; }
+  IServiceEventPayloadOnPackageModified<TPackage> Payload { get; }
 }
 
 public interface IStatelessServiceDelegateInvocationContextOnPackageRemoved<TPackage>
-    : IStatelessServiceDelegateInvocationContext
+  : IStatelessServiceDelegateInvocationContext
 {
-    IServiceEventPayloadOnPackageRemoved<TPackage> Payload { get; }
+  IServiceEventPayloadOnPackageRemoved<TPackage> Payload { get; }
 }
 ```
 
@@ -385,18 +385,18 @@ _Payloads_
 ``` csharp
 public interface IServiceEventPayloadOnPackageAdded<TPackage>
 {
-    TPackage Package { get; }
+  TPackage Package { get; }
 }
 
 public interface IServiceEventPayloadOnPackageModified<TPackage>
 {
-    TPackage OldPackage { get; }
-    TPackage NewPackage { get; }
+  TPackage OldPackage { get; }
+  TPackage NewPackage { get; }
 }
 
 public interface IServiceEventPayloadOnPackageRemoved<TPackage>
 {
-    TPackage Package { get; }
+  TPackage Package { get; }
 }
 ```
 
@@ -412,10 +412,10 @@ The action to execute is configured using `UseDelegate(...)` method:
 ...
 
 .DefineDelegate(
-    delegateBuilder => 
-    {
-        delegateBuilder.UseDelegate(() => { ... }));
-    })
+  delegateBuilder => 
+  {
+    delegateBuilder.UseDelegate(() => { ... }));
+  })
 
 ...
 ``` 
@@ -432,11 +432,11 @@ Asynchronous actions can require caller's `CancellationToken`. The `Cancellation
 ...
 
 .DefineDelegate(
-    delegateBuilder =>
-    {
-        delegateBuilder.UseDelegate(
-            (CancellationToken cancellationToken) => Task.Delay(Timeout.Infinite, cancellationToken));
-    }
+  delegateBuilder =>
+  {
+    delegateBuilder.UseDelegate(
+      (CancellationToken cancellationToken) => Task.Delay(Timeout.Infinite, cancellationToken));
+  }
 )
 
 ...
@@ -452,11 +452,11 @@ In addition to `CancellationToken`, `UseDelegate(...)` supports direct injection
 ...
 
 .DefineDelegate(
-    delegateBuilder =>
-    {
-        delegateBuilder.UseDelegate(
-            (IStatelessServiceEventPayloadOnShutdown eventPayload) => { ... }));
-    }
+  delegateBuilder =>
+  {
+    delegateBuilder.UseDelegate(
+      (IStatelessServiceEventPayloadOnShutdown eventPayload) => { ... }));
+  }
 )
 
 ...

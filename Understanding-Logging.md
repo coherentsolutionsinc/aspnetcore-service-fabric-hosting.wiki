@@ -11,54 +11,54 @@ The log redirection is **disabled** by default and should be enabled manually. Y
 ``` csharp
 public interface IServiceHostLoggerOptions
 {
-    // The level of events to redirect.
-    //
-    // Please see: https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.loglevel?view=aspnetcore-2.1
-    LogLevel LogLevel { get; }
+  // The level of events to redirect.
+  //
+  // Please see: https://docs.microsoft.com/en-us/dotnet/api/microsoft.extensions.logging.loglevel?view=aspnetcore-2.1
+  LogLevel LogLevel { get; }
 
-    // Indicates whether metadata items set as ILogger.BeginScope<TState>(...)
-    // should be transforment to string and included in the event entry.
-    //
-    // Each nested call to ILogger.BeginScope<TState>(...) will result in a
-    // new line sin metadata string.
-    bool IncludeMetadata { get; }
+  // Indicates whether metadata items set as ILogger.BeginScope<TState>(...)
+  // should be transforment to string and included in the event entry.
+  //
+  // Each nested call to ILogger.BeginScope<TState>(...) will result in a
+  // new line sin metadata string.
+  bool IncludeMetadata { get; }
 
-    // Indicates whether exception stacktrace should be included in the event entry.
-    bool IncludeExceptionStackTrace { get; }
+  // Indicates whether exception stacktrace should be included in the event entry.
+  bool IncludeExceptionStackTrace { get; }
 }
 ```
 
 ``` csharp
 new HostBuilder()
-    .DefineStatefulServiceHost(
-        serviceBuilder =>
-        {
-            serviceBuilder
-                .DefineDelegate(
-                    delegateBuilder =>
-                    {
-                        delegateBuilder
-                            .UseLoggerOptions(() => { ... });
-                    })
-                .DefineAspNetCoreListener(
-                    listenerBuilder =>
-                    {
-                        listenerBuilder
-                            .UseLoggerOptions(() => { ... });
-                    })
-                .DefineRemotingListener(
-                    listenerBuilder =>
-                    {
-                        listenerBuilder
-                            .UseLoggerOptions(() => { ... });
-                    })
-                .DefineGenericListener(
-                    listenerBuilder =>
-                    {
-                        listenerBuilder
-                            .UseLoggerOptions(() => { ... });
-                    });
-        });
+  .DefineStatefulServiceHost(
+    serviceBuilder =>
+    {
+      serviceBuilder
+        .DefineDelegate(
+          delegateBuilder =>
+          {
+            delegateBuilder
+              .UseLoggerOptions(() => { ... });
+          })
+        .DefineAspNetCoreListener(
+          listenerBuilder =>
+          {
+            listenerBuilder
+              .UseLoggerOptions(() => { ... });
+          })
+        .DefineRemotingListener(
+          listenerBuilder =>
+          {
+            listenerBuilder
+              .UseLoggerOptions(() => { ... });
+          })
+        .DefineGenericListener(
+          listenerBuilder =>
+          {
+            listenerBuilder
+              .UseLoggerOptions(() => { ... });
+          });
+    });
 ```
 
 Infrastructure provide an implementation of `IServiceHostListenerLoggerOptions` in form of `ServiceHostListenerLoggerOptions`. The implementation has the following defaults: `LogLevel = LogLevel.Information`, `IncludeMetadata = true` and `IncludeExceptionStackTrace = true`.
