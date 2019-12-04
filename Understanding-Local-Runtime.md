@@ -67,30 +67,7 @@ All information read from `PackageRoot` is made accessible through [ICodePackage
 ``` csharp 
 public interface ICodePackageActivationContext 
 {
-  // -- Do nothing --
-  event EventHandler<PackageAddedEventArgs<CodePackage>> CodePackageAddedEvent;
-  event EventHandler<PackageRemovedEventArgs<CodePackage>> CodePackageRemovedEvent;
-  event EventHandler<PackageModifiedEventArgs<CodePackage>> CodePackageModifiedEvent;
-  event EventHandler<PackageAddedEventArgs<ConfigurationPackage>> ConfigurationPackageAddedEvent;
-  event EventHandler<PackageRemovedEventArgs<ConfigurationPackage>> ConfigurationPackageRemovedEvent;
-  event EventHandler<PackageModifiedEventArgs<ConfigurationPackage>> ConfigurationPackageModifiedEvent;
-  event EventHandler<PackageAddedEventArgs<DataPackage>> DataPackageAddedEvent;
-  event EventHandler<PackageRemovedEventArgs<DataPackage>> DataPackageRemovedEvent;
-  event EventHandler<PackageModifiedEventArgs<DataPackage>> DataPackageModifiedEvent;
-
-  void ReportApplicationHealth(HealthInformation healthInfo);
-  void ReportApplicationHealth(
-    HealthInformation healthInfo, 
-    HealthReportSendOptions sendOptions);
-  void ReportDeployedApplicationHealth(HealthInformation healthInfo);
-  void ReportDeployedApplicationHealth(
-    HealthInformation healthInfo, 
-    HealthReportSendOptions sendOptions);
-  void ReportDeployedServicePackageHealth(HealthInformation healthInfo);
-  void ReportDeployedServicePackageHealth(
-    HealthInformation healthInfo, 
-    HealthReportSendOptions sendOptions);
-  // --
+  // Package events and Health reporting are not supported and omitted
 
   string WorkDirectory { get; }
   // <-- "<user temp>\4da77362-897d-4806-ad10-9fec72209402\Temp"
@@ -204,12 +181,17 @@ Because most of the information returned by `ICodePackageActivationContext` is r
 ``` csharp
 ...
 
-var configurationPackage = context.CodePackageActivationContext.GetConfigurationPackageObject("Config");
-var configurationValue = configurationPackage.Settings.Sections["Test"].Parameters["TestParam"].Value;
+var configurationPackage = 
+  codePackageActivationContext.GetConfigurationPackageObject("Config");
+
+var configurationValue = 
+  configurationPackage.Settings.Sections["Test"].Parameters["TestParam"].Value;
 
 // configurationValue == "TestParamValue"
 
-var dataPackage = context.CodePackageActivationContext.GetDataPackageObject("Data");
+var dataPackage = 
+  codePackageActivationContext.GetDataPackageObject("Data");
+
 foreach (var fileName in Directory.EnumerateFileSystemEntries(dataPackage.Path))
 {
   // fileName == Root/PackageRoot/Data/Data-Sample.xml
