@@ -1,6 +1,14 @@
 ## Version 1.5.1 (Upcoming)
 
+### Announcement
+
+* Updated all Service Fabric references to 4.0.457.
+
 ### New
+
+* Introduced new **local runtime** mode. This mode allows debugging **stateless services** which make use of **aspnetcore listeners** locally without a need to deploy service to local cluster.
+
+  _Please see the [documentation](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/wiki/Understanding-Local-Runtime) and [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/using-local-runtime) for more details._
 
 * Support for configuration of additional **delegates** on service events (_service package_).
 
@@ -27,6 +35,10 @@
 * New sample **using-local-runtime** is now available to demonstrate how **stateless service** can be debugged without deploying it to Service Fabric cluster.
 
     _Please see the [sample](https://github.com/coherentsolutionsinc/aspnetcore-service-fabric-hosting/tree/master/samples/using-local-runtime) for more details._
+
+### Fixed
+
+* Fixed an issue when dependency resolution of non-generic type registered as generic interface was causing `ArgumentException($"<parameter name> isn't a generic parameter.")` exception.
 
 ## Version 1.4.0
 
