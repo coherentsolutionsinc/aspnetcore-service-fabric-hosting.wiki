@@ -299,7 +299,7 @@ Here is what you **can** do with **local runtime**:
 
 ## Limitations
 
-Because **local runtime** is just an emulation of SFR SFR it has the following limitations:
+Because **local runtime** is just an emulation of SFR it has the following limitations:
 
 * **stateful services** aren't supported 
 * **remoting listeners** aren't supported
