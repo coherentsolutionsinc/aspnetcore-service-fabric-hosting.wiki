@@ -3,13 +3,13 @@
 ### Announcement
 
 * Introduced multi-targeting (.NET Standard / .NET Core 3.1)
-* Updated all Service Fabric references to 4.0.477
+* Updated all Service Fabric references to 4.2.477
 
 ## Version 1.5.1
 
 ### Announcement
 
-* Updated all Service Fabric references to 4.0.457.
+* Updated all Service Fabric references to 4.2.457.
 
 ### New
 
